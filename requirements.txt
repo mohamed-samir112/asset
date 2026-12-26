@@ -1,0 +1,26 @@
+# Django Framework
+Django==5.0.6
+djangorestframework==3.15.1
+django-cors-headers==4.3.1
+
+# Database
+mysqlclient==2.2.4
+
+# Environment Variables
+python-dotenv==1.0.1
+
+# QR Code & Image Processing
+qrcode[pil]==7.4.2
+Pillow==10.3.0
+
+# Excel Import / Export (كانت مفقودة ومطلوبة لملفات الإكسيل)
+openpyxl>=3.1.5
+
+# Date Calculations (كانت مفقودة ومطلوبة لحسابات تقارير الإهلاك)
+python-dateutil>=2.9.0
+
+# Production WSGI Server (خادم تشغيل الإنتاج للسيرفر الحقيقي)
+gunicorn>=22.0.0
+
+# Static Files Serving (لخدمة ملفات CSS/JS بكفاءة في بيئة الإنتاج)
+whitenoise>=6.7.0

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}النماذج{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 40px;">
+    <p style="color: #666; font-size: 16px; margin-top: 10px;">اختر النموذج الذي ترغب في تعبئته أو طباعته</p>
+</div>
+
+<div class="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
+    
+    <!-- 1. نموذج حيازة أصول -->
+    <a href="{% url 'possession_list' %}" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #1a237e; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #1a237e;">📝</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">1. نموذج حيازة أصول</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            تعبئة بيانات الأصل، الإدارة المستلمة، والقيمة المالية وتاريخ الاستلام.
+        </p>
+        <div style="margin-top: 20px; color: #1a237e; font-weight: bold; font-size: 14px;">
+            فتح النموذج ←
+        </div>
+    </a>
+
+    <!-- 2. نموذج طلب شراء أصول -->
+    <a href="{% url 'acquisition_list' %}" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #00897b; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #00897b;">🛒</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">2. نموذج طلب شراء</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            طلب شراء أصناف جديدة، مع تحديد الكميات والقيم التقديرية والغرض من الشراء.
+        </p>
+        <div style="margin-top: 20px; color: #00897b; font-weight: bold; font-size: 14px;">
+            فتح النموذج ←
+        </div>
+    </a>
+
+    <!-- 3. نموذج نقل حيازة أصول -->
+    <a href="{% url 'transfer_list' %}" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #fb8c00; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #fb8c00;">🔄</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">3. نموذج نقل حيازة</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            نقل أصل من إدارة/شخص إلى إدارة/شخص آخر، مع توثيق تاريخ التسليم والاستلام.
+        </p>
+        <div style="margin-top: 20px; color: #fb8c00; font-weight: bold; font-size: 14px;">
+            فتح النموذج ←
+        </div>
+    </a>
+
+    <!-- 4. نموذج استبعاد أصول -->
+    <a href="{% url 'disposal_list' %}" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #c62828; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #c62828;">🗑️</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">4. نموذج استبعاد أصل</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            التخلص من الأصل (بيع، تلف، سرقة، إلخ) مع حساب الربح أو الخسارة عند البيع.
+        </p>
+        <div style="margin-top: 20px; color: #c62828; font-weight: bold; font-size: 14px;">
+            فتح النموذج ←
+        </div>
+    </a>
+
+</div>
+
+<style>
+    .asset-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

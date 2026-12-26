@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}استيراد من إكسيل{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="javascript:history.back()" class="btn-back">← رجوع</a>
+    <h2>📥 استيراد بيانات من إكسيل</h2>
+</div>
+
+<div class="form" style="max-width: 700px; margin: 0 auto; text-align: center;">
+    
+    <div style="background: #e8eaf6; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style=" margin-bottom: 10px;">الخطوة الأولى: نزّل القالب</h3>
+        <p style="color: #555; margin-bottom: 15px;">قم بتنزيل ملف الإكسيل الفاضي، واملأه بالبيانات المطلوبة.</p>
+        <a href="/download-template/{{ type }}/" class="btn btn-primary">📄 تنزيل قالب الإكسيل</a>
+    </div>
+
+    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border: 2px dashed #ccc;">
+        <h3 style="color: #1a237e; margin-bottom: 10px;">الخطوة الثانية: ارفع الملف</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="excel_file" accept=".xlsx, .xls" required style="margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; width: 100%;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">🚀 بدء الاستيراد</button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

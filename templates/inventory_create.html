@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}بدء جرد جديد{% endblock %}
+
+{% block content %}
+{% if active_session %}
+<div style="background: #fff3e0; border: 1px solid #ffcc80; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+    <h3 style="color: #e65100; margin-bottom: 10px;">⚠️ يوجد جلسة جرد مفتوحة حالياً!</h3>
+    <p style="color: #555; margin-bottom: 15px;">
+        الجلسة المفتوحة هي: 
+        <strong>
+            {% if active_session.branch %}{{ active_session.branch.name }}{% else %}جرد شامل{% endif %}
+            {% if active_session.location %}- {{ active_session.location.name }}{% endif %}
+        </strong>
+        <br>
+        <small>(بدأت في: {{ active_session.start_date|date:"Y-m-d H:i" }})</small>
+    </p>
+    
+    <div style="display: flex; gap: 10px; justify-content: center;">
+        <!-- زرار يكمل الجرد -->
+        <a href="{% url 'inventory_scan' active_session.id %}" class="btn" style="background: #fb8c00; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+            ▶️ متابعة الجرد الحالي
+        </a>
+        
+        <!-- زرار يروح يشوف النتائج ويقفلها -->
+        <a href="{% url 'inventory_detail' active_session.id %}" class="btn" style="background: #e53935; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+            🛑 عرض النتائج وإغلاق الجلسة
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- باقي الفورم بتاع إنشاء الجرد (بتاعك القديم) -->
+<form method="post">
+    <!-- ... -->
+</form>
+<div class="page-header">
+    <a href="javascript:history.back()" class="btn-back">← رجوع</a>
+    <h2>📋 بدء عملية جرد جديدة</h2>
+</div>
+
+<div class="form" style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+   <form method="post">
+    {% csrf_token %}
+    
+    {% if selected_branch_obj %}
+        <!-- الحالة 1: واقف في فرع معين -->
+        <input type="hidden" name="branch" value="{{ selected_branch_obj.code }}">
+        
+        <div class="form-row">
+            <label>الفرع</label>
+            <input type="text" value="{{ selected_branch_obj.name }}" disabled style="width: 100%; padding: 10px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+
+        <div class="form-row">
+            <label>الموقع (اختياري)</label>
+            <select name="location" id="id_location" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">-- كل مواقع الفرع --</option>
+                {% for loc in locations %}
+                <option value="{{ loc.code }}">{{ loc.name }}</option>
+                {% endfor %}
+            </select>
+            <small style="color: #666;">لو سبتها فاضية، هيتم الجرد على كل مواقع هذا الفرع.</small>
+        </div>
+
+    {% else %}
+        <!-- الحالة 2: واقف في صفحة الكل -->
+        <input type="hidden" name="branch" value="">
+        <input type="hidden" name="location" value="">
+        
+        <div style="background: #e8eaf6; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
+            <h3 style="color: #1a237e; margin-bottom: 10px;">🌍 جرد شامل</h3>
+            <p style="color: #555;">أنت الآن تقوم بجرد <strong>كل الأصول</strong> في <strong>كل الفروع</strong>.</p>
+            <p style="color: #555; font-size: 14px;">(لو عايز تجرد فرع أو موقع معين، ارجع للصفحة الرئيسية واختار الفرع الأول).</p>
+        </div>
+    {% endif %}
+
+    <div class="form-actions" style="margin-top: 30px; text-align: center;">
+        <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 16px;">🚀 بدء الجرد الآن</button>
+    </div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}الفروع{% endblock %}
+
+{% block content %}
+
+<!-- أزرار الفروع الأفقية -->
+<div class="branch-filters">
+    <a href="/branches/" class="branch-btn {% if not selected_branch %}active{% endif %}">
+        الكل
+    </a>
+    {% for b in branches %}
+    <a href="/branches/?branch={{ b.code }}"
+       class="branch-btn {% if selected_branch == b.code %}active{% endif %}">
+        {{ b.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- عنوان + أزرار الإضافة والتصدير -->
+<div class="page-header">
+    <h2>
+        {% if selected_branch_obj %}
+            أنواع الأصول - {{ selected_branch_obj.name }}
+        {% else %}
+            كل أنواع الأصول
+        {% endif %}
+    </h2>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        
+        <!-- زرار الجرد -->
+        <a href="{% url 'inventory_create' %}{% if selected_branch %}?branch={{ selected_branch }}{% endif %}" 
+           class="btn btn-secondary" 
+           style="background: #e65100; color: white; text-decoration: none; padding: 8px 16px; border-radius: 4px; margin-right: 10px;">
+            📋 جرد
+        </a>
+
+        <!-- زرار تصدير الإكسيل -->
+        <a href="/export/assets/?branch={{ selected_branch|default:'' }}&category={{ category_filter|default:'' }}&efficiency={{ efficiency_filter|default:'' }}&q={{ search_query|default:'' }}" 
+           class="btn btn-secondary" 
+           style="background: #00897b; color: white; text-decoration: none; padding: 8px 16px; border-radius: 4px;">
+            📊 تصدير إكسيل
+        </a>
+        <!-- زرار طباعة QR -->
+        <!-- زرار طباعة QR -->
+<a href="{% url 'qr_print_labels' %}?branch={{ selected_branch|default:'' }}&category={{ category_filter|default:'' }}&efficiency={{ efficiency_filter|default:'' }}"
+   class="btn btn-secondary"
+   style="background: #1a237e; color: white; text-decoration: none; padding: 8px 16px; border-radius: 4px;">
+    🖨️ طباعة QR
+</a>
+        <!-- زرار إضافة نوع أصل (مع القائمة المنسدلة) -->
+        <div class="dropdown" style="position: relative; display: inline-block;">
+            <button id="addAssetBtn" class="btn btn-primary" style="display: flex; align-items: center; gap: 5px;">
+                + إضافة نوع أصل
+                <span style="font-size: 10px;">▼</span>
+            </button>
+            <div id="addAssetDropdown" class="dropdown-content" style="display: none; position: absolute; background-color: white; min-width: 180px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1000; border-radius: 4px; overflow: hidden; margin-top: 5px; right: 0;">
+                <a href="/category-type/new/{% if selected_branch %}?branch={{ selected_branch }}{% endif %}" style="color: #333; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #eee; font-size: 14px;">✍️ إضافة نوع أصل</a>
+                <a href="/import/category_type/" style="color: #333; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px;">📊 استيراد من إكسيل</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- الفلاتر (الفلترة اللحظية) -->
+<form method="get" class="filter-form" id="filterForm">
+    {% if selected_branch %}
+    <input type="hidden" name="branch" value="{{ selected_branch }}">
+    {% endif %}
+
+    <input type="text" name="q" id="searchInput" placeholder="ابحث بالاسم أو الكود أو رقم الغرفة..." value="{{ search_query }}" class="filter-input" style="flex: 1;">
+
+    <select name="category" id="categoryFilter">
+        <option value="">كل مجموعات الأصول</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if category_filter|add:"0" == c.id %}selected{% endif %}>
+            {{ c.full_code }} - {{ c.name_ar }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <select name="efficiency" id="efficiencyFilter">
+        <option value="">كل الحالات</option>
+        {% for val, label in efficiency_choices %}
+        <option value="{{ val }}" {% if efficiency_filter == val %}selected{% endif %}>
+            {{ label }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <!-- زرار إلغاء الفلتر -->
+    {% if selected_branch or search_query or category_filter or efficiency_filter %}
+    <a href="/branches/{% if selected_branch %}?branch={{ selected_branch }}{% endif %}" class="btn" style="background: #e0e0e0; color: #333; padding: 8px 20px;">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+<!-- قائمة أنواع الأصول -->
+{% if page_obj %}
+<div class="cards-grid">
+    {% for t in page_obj %}
+    <div class="asset-card">
+        <div class="card-header">
+            <code class="card-code">{{ t.full_code }}</code>
+            <span class="badge badge-{{ t.efficiency }}">
+                {{ t.get_efficiency_display }}
+            </span>
+        </div>
+
+        <h3 class="card-title">{{ t.name_ar }}</h3>
+
+        <div class="card-details">
+            <div><strong>الموقع:</strong> {{ t.location.name }}</div>
+            <div><strong>الطابق:</strong> {{ t.floor.name }}</div>
+            <div><strong>السعر:</strong> {{ t.price|default:"-"|floatformat:"0"|intcomma }}</div>
+            <div><strong>تاريخ الشراء:</strong> {{ t.purchase_date|date:"d-M-Y"|default:"-" }}</div>
+        </div>
+
+        <div class="card-actions">
+            <a href="/category-type/{{ t.id }}/" class="btn btn-sm btn-primary">عرض</a>
+            <a href="/category-type/{{ t.id }}/delete/?next=/branches/{% if selected_branch %}?branch={{ selected_branch }}{% endif %}" class="btn btn-sm btn-danger">حذف</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- أزرار التنقل بين الصفحات (Pagination) -->
+<div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; margin-bottom: 30px;">
+    
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if selected_branch %}&branch={{ selected_branch }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">الأولى</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if selected_branch %}&branch={{ selected_branch }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">السابقة</a>
+    {% endif %}
+
+    <span style="font-weight: bold; color: #1a237e; padding: 0 15px;">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if selected_branch %}&branch={{ selected_branch }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">التالية</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if selected_branch %}&branch={{ selected_branch }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">الأخيرة</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty">
+    <p>لا توجد أنواع أصول تطابق هذا الفلتر.</p>
+</div>
+{% endif %}
+
+<!-- السكريبتات -->
+<script>
+    // 1. كود فتح وقفل القائمة المنسدلة
+    document.addEventListener("DOMContentLoaded", function() {
+        const dropdownBtn = document.getElementById('addAssetBtn');
+        const dropdownContent = document.getElementById('addAssetDropdown');
+        
+        if (dropdownBtn && dropdownContent) {
+            dropdownBtn.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                e.stopPropagation(); // منع انتشار الحدث عشان القائمة متقفلش فوراً
+                
+                if (dropdownContent.style.display === 'block') {
+                    dropdownContent.style.display = 'none';
+                } else {
+                    dropdownContent.style.display = 'block';
+                }
+            });
+            
+            // قفل القائمة لو المستخدم دوس في أي مكان تاني
+            document.addEventListener('click', function(e) {
+                if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
+                    dropdownContent.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+    // 2. كود الفلترة اللحظية
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const efficiencyFilter = document.getElementById('efficiencyFilter');
+        
+        let typingTimer;
+        const doneTypingInterval = 800; // هيبحث لوحده بعد ما تسكت 0.8 ثانية
+
+        function submitForm() {
+            filterForm.submit();
+        }
+
+        // البحث اللحظي في خانة النص
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(submitForm, doneTypingInterval);
+            });
+        }
+
+        // البحث بمجرد اختيار من القوائم المنسدلة
+        if (categoryFilter) categoryFilter.addEventListener('change', submitForm);
+        if (efficiencyFilter) efficiencyFilter.addEventListener('change', submitForm);
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ branch.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/branches/" class="btn-back">← رجوع للفروع</a>
+    <h2>{{ branch.name }}</h2>
+    <a href="/branch/{{ branch.code }}/category/new/" class="btn btn-secondary">
+        + إضافة مجموعة أصول
+    </a>
+</div>
+
+{% if categories %}
+<div class="branches-grid">
+    {% for c in categories %}
+    <a href="/branch/{{ branch.code }}/category/{{ c.id }}/" class="branch-card">
+        <div class="branch-code">{{ c.full_code }}</div>
+        <div class="branch-name">{{ c.name_ar }}</div>
+        <div class="branch-count">{{ c.types_count }} نوع اصل</div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <p>لا توجد مجموعة أصول في هذا الفرع بعد.</p>
+    <a href="/branch/{{ branch.code }}/category/new/" class="btn btn-primary">
+        + إضافة مجموعة أصول
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}أنواع الأصول وأماكنها{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/reports/" class="btn-back">← رجوع للتقارير</a>
+    <h2>🔍 أنواع الأصول وأماكن تواجدها</h2>
+</div>
+
+<!-- الفلاتر -->
+<form method="get" class="filter-form" style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">فئة الأصل:</label>
+        <select name="main_asset" id="id_main_asset" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">كل الفئات</option>
+            {% for ma in main_assets %}
+            <option value="{{ ma.code }}" {% if main_asset_filter == ma.code %}selected{% endif %}>{{ ma.name_ar }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">مجموعة الأصل:</label>
+        <select name="category" id="id_category" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">كل المجموعات</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if category_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name_ar }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">من تاريخ:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">إلى تاريخ:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <button type="submit" class="btn btn-primary" style="padding: 9px 20px;">عرض التقرير</button>
+    
+    <a href="/reports/export/type-locations/?start_date={{ start_date }}&end_date={{ end_date }}&main_asset={{ main_asset_filter }}&category={{ category_filter }}" 
+       class="btn" style="background: #00897b; color: white; padding: 9px 20px; text-decoration: none; border-radius: 4px;">
+        📊 تصدير إكسيل
+    </a>
+</form>
+
+<!-- النتيجة -->
+{% if grouped_assets %}
+    {% for type_name, assets in grouped_assets.items %}
+       <div style="background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden;">
+        <table class="data-table" style="font-size: 13px; width: 100%; border-collapse: collapse; margin: 0;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الباركود</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">اسم نوع الأصل</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">مكان التواجد</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">القيمة عند الشراء</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">مجمع الإهلاك</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">صافي القيمة</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الضمان</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assets %}
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 8px;"><code style="font-size: 11px; background: #f0f0f0; padding: 2px 5px; border-radius: 3px;">{{ a.full_code }}</code></td>
+                    <td style="padding: 8px; font-weight: bold;">{{ a.name_ar }}</td>
+                    <td style="padding: 8px;">
+                        <strong>{{ a.branch.name }}</strong><br>
+                        <small>{{ a.location.name|default:"-" }}</small>
+                        {% if a.floor %}<br><small style="color: #666;">طابق: {{ a.floor.name }}</small>{% endif %}
+                        {% if a.room_number %}<br><small style="color: #666;">غرفة: {{ a.room_number }}</small>{% endif %}
+                    </td>
+                    <td style="padding: 8px;">{{ a.price|floatformat:"2"|intcomma }}</td>
+                    <td style="padding: 8px; color: #c62828;">{{ a.calc_accumulated_dep|floatformat:"2"|intcomma }}</td>
+                    <td style="padding: 8px; color: #2e7d32; font-weight: bold;">
+                        {% if a.calc_book_value <= 0 %}مستهلكة{% else %}{{ a.calc_book_value|floatformat:"2"|intcomma }}{% endif %}
+                    </td>
+                    <td style="padding: 8px; white-space: nowrap;">
+                        {% if a.warranty_years > 0 %}
+                            {% if a.is_under_warranty %}
+                                <span style="color: #2e7d32; font-weight: bold;">في الضمان</span><br>
+                                <small style="color: #666;">حتى {{ a.warranty_end_date|date:"d-M-Y" }}</small>
+                            {% else %}
+                                <span style="color: #c62828;">خارج الضمان</span>
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td style="padding: 8px;"><span class="badge badge-{{ a.efficiency }}">{{ a.get_efficiency_display }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+     </div>
+    {% endfor %}
+{% else %}
+    <div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
+        <p>لا توجد أصول مطابقة للبحث.</p>
+    </div>
+{% endif %}
+
+<!-- سكريبت لجلب المجموعات بناءً على الفئة -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const mainAssetSelect = document.getElementById('id_main_asset');
+    const categorySelect = document.getElementById('id_category');
+
+    if (mainAssetSelect) {
+        mainAssetSelect.addEventListener('change', function() {
+            const maCode = this.value;
+            if (!maCode) {
+                categorySelect.innerHTML = '<option value="">كل المجموعات</option>';
+                return;
+            }
+            fetch(`/api/categories/?main_asset=${maCode}`)
+                .then(r => r.json())
+                .then(data => {
+                    categorySelect.innerHTML = '<option value="">كل المجموعات</option>';
+                    data.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.textContent = c.name_ar;
+                        categorySelect.appendChild(opt);
+                    });
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

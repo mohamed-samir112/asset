@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}تفاصيل السيارة {{ vehicle.manual_code }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <a href="/vehicles/" class="btn-back">← رجوع للسيارات</a>
+    <h2>تفاصيل السيارة: {{ vehicle.manual_code }}</h2>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-item">
+        <label>كود السيارة (يدوي):</label>
+        <strong>{{ vehicle.manual_code }}</strong>
+    </div>
+    <div class="detail-item">
+        <label>باركود السيارة (أوتوماتيك):</label>
+        <code style="font-size: 14px; font-weight: bold;  color: #000000;">{{ vehicle.barcode }}</code>
+    </div>
+    <div class="detail-item">
+        <label>نوع السيارة:</label>
+        <strong>{{ vehicle.name }}</strong>
+    </div>
+    <div class="detail-item">
+        <label>الفرع:</label>
+        {{ vehicle.branch.name }}
+    </div>
+    <div class="detail-item">
+        <label>الموقع:</label>
+        {{ vehicle.location.name }}
+    </div>
+    <div class="detail-item">
+        <label>القطاع:</label>
+        {{ vehicle.sector.name }}
+    </div>
+    <div class="detail-item">
+        <label>الحالة الفنية:</label>
+        <span class="badge badge-{{ vehicle.efficiency }}">{{ vehicle.get_efficiency_display }}</span>
+    </div>
+    <div class="detail-item">
+        <label>حالة الاستحواذ:</label>
+        <span class="badge">{{ vehicle.get_condition_type_display }}</span>
+    </div>
+    <div class="detail-item">
+        <label>التأمين:</label>
+        {% if vehicle.is_insured %}<span class="badge badge-working"> مؤمَّن عليه</span>
+        {% else %}<span class="badge badge-damaged"> غير مؤمَّن عليه</span>{% endif %}
+    </div>
+    <div class="detail-item">
+        <label>رقم اللوحة:</label>
+        {{ vehicle.plate_number|default:"-" }}
+    </div>
+    <div class="detail-item">
+        <label>رقم الموتور:</label>
+        {{ vehicle.motor_number|default:"-" }}
+    </div>
+    <div class="detail-item">
+        <label>رقم الشاسيه:</label>
+        {{ vehicle.chassis_number|default:"-" }}
+    </div>
+    <div class="detail-item">
+        <label>موديل السنة:</label>
+        {{ vehicle.model_year|default:"-" }}
+    </div>
+    <div class="detail-item">
+        <label>السعر:</label>
+        <strong>{{ vehicle.price|default:"-"|floatformat:"0"|intcomma }}</strong>
+    </div>
+    <div class="detail-item">
+        <label>تاريخ الشراء:</label>
+        <strong>{{ vehicle.purchase_date|date:"Y-m-d"|default:"-" }}</strong>
+    </div>
+        <div class="detail-item">
+        <label>أضيف بواسطة:</label>
+        <strong>
+            {% if vehicle.created_by %}
+                {{ vehicle.created_by.profile.full_name|default:vehicle.created_by.username }}
+            {% else %}
+                -
+            {% endif %}
+        </strong>
+        <small style="color: #666; display: block;">{{ vehicle.created_at|date:"Y-m-d H:i" }}</small>
+    </div>
+    {% if vehicle.notes %}
+    <div class="detail-item" style="grid-column: 1 / -1;">
+        <label>ملاحظات:</label>
+        {{ vehicle.notes }}
+    </div>
+    {% endif %}
+
+        <!-- بطاقة الإهلاك -->
+    <div class="detail-item" style="border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px;">
+        <label>قسط الإهلاك الشهري:</label>
+        <strong style="color: #1a237e;">{{ vehicle.monthly_depreciation|floatformat:"2"|intcomma }} ج.م</strong>
+    </div>
+    <div class="detail-item" style="border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px;">
+        <label>مجمع الإهلاك  :</label>
+        <strong style="color: #c62828;">{{ vehicle.accumulated_depreciation|floatformat:"2"|intcomma }} ج.م</strong>
+    </div>
+        <div class="detail-item" style="border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px; padding: 10px; border-radius: 6px; 
+        {% if vehicle.book_value <= 0 %} background: #ffebee; {% else %} background: #e8f5e9; {% endif %}">
+        
+        <label style="font-weight: bold; {% if vehicle.book_value <= 0 %} color: #c62828; {% else %} color: #2e7d32; {% endif %}">
+            صافي القيمة الدفترية:
+        </label>
+        
+        <strong style="font-size: 18px; {% if vehicle.book_value <= 0 %} color: #c62828; {% else %} color: #2e7d32; {% endif %}">
+            {% if vehicle.book_value <= 0 %}
+                مستهلكة دفترياً
+            {% else %}
+                {{ vehicle.book_value|floatformat:"2"|intcomma }} ج.م
+            {% endif %}
+        </strong>
+    </div>
+</div>
+
+<!-- QR Code (تحت البيانات) -->
+{% if vehicle.qr_code %}
+<div class="qr-section" style="margin-top: 20px;">
+    <h3>QR Code</h3>
+    <img src="{{ vehicle.qr_code }}" alt="QR Code" width="200">
+    <p><small>امسح الكود للوصول السريع للسيارة</small></p>
+</div>
+{% endif %}
+
+<!-- أزرار التعديل والحذف (تحت البيانات) -->
+<div style="display: flex; gap: 10px; margin-top: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+    <a href="/vehicles/{{ vehicle.id }}/edit/" class="btn btn-secondary" style="margin: 0;">تعديل</a> 
+    <a href="/vehicles/{{ vehicle.id }}/movement/add/" class="btn btn-primary" style="margin: 0;">+ إضافة حركة</a>
+    <a href="/vehicles/{{ vehicle.id }}/delete/" class="btn btn-danger" style="margin: 0;">حذف</a>
+</div>
+
+{% endblock %}

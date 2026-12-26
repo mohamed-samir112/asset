@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}الأصول ومجموعات الأصول{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>فئات الأصول  ومجموعات الأصول</h2>
+</div>
+
+{% for ma in main_assets %}
+<div class="main-asset-block">
+    <div class="main-asset-header">
+        <div>
+            <code>{{ ma.code }}</code>
+            <strong>{{ ma.name_ar }}</strong>
+            {% if ma.name_en %}<small>({{ ma.name_en }})</small>{% endif %}
+        </div>
+        <div class="actions">
+            <a href="/category/new/?main_asset={{ ma.code }}"
+               class="btn btn-sm btn-secondary">
+                + إضافة مجموعة أصول
+            </a>
+        </div>
+    </div>
+
+    {% if ma.categories.all %}
+    <div class="categories-list">
+        {% for c in ma.categories.all %}
+        <div class="category-item">
+            <div>
+                <code>{{ c.full_code }}</code>
+                <strong>{{ c.name_ar }}</strong>
+            </div>
+            <div class="actions">
+                <a href="/category/{{ c.id }}/edit/"
+                   class="btn btn-sm">
+                    تعديل
+                </a>
+                <form method="post" action="/category/{{ c.id }}/delete/"
+                      style="display:inline"
+                      onsubmit="return confirm('متأكد من حذف الفئة {{ c.name_ar }}؟');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        حذف
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-small">لا توجد فئات تحت هذا الأصل.</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+<!-- زرار إضافة فئة أصول  تحت خالص -->
+<div class="add-main-asset-bottom">
+    <a href="/main-asset/new/" class="btn btn-primary btn-lg">
+        + إضافة فئة أصول 
+    </a>
+</div>
+{% endblock %}

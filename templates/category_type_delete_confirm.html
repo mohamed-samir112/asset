@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}تأكيد حذف نوع الفئة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="javascript:history.back()" class="btn-back">← رجوع</a>
+    <h2>تأكيد حذف نوع الفئة</h2>
+</div>
+
+<div class="confirm-box">
+    <div class="confirm-warning">⚠️</div>
+
+    <h3>هل أنت متأكد من حذف نوع الفئة ده؟</h3>
+
+    <div class="confirm-details">
+        <div>
+            <strong>الكود:</strong>
+            <code>{{ ct.full_code }}</code>
+        </div>
+        <div>
+            <strong>الاسم:</strong>
+            {{ ct.name_ar }}
+        </div>
+        <div>
+            <strong>الأصل الرئيسي:</strong>
+            {{ ct.category.main_asset.name_ar }}
+        </div>
+        <div>
+            <strong>الفئة:</strong>
+            {{ ct.category.name_ar }}
+        </div>
+        <div>
+            <strong>الفرع:</strong>
+            {{ ct.branch.name }}
+        </div>
+        <div>
+            <strong>الموقع:</strong>
+            {{ ct.location.name }}
+        </div>
+        <div>
+            <strong>الطابق:</strong>
+            {{ ct.floor.name }}
+        </div>
+        <div>
+            <strong>الحالة الفنية:</strong>
+            <span class="badge badge-{{ ct.efficiency }}">
+                {{ ct.get_efficiency_display }}
+            </span>
+        </div>
+    </div>
+
+    <div class="confirm-alert">
+        <p>
+            <strong>⚠️ تحذير:</strong>
+            سيتم حذف نوع الفئة ده نهائيًا مع كل حركاته.
+            لا يمكن التراجع عن هذه العملية.
+        </p>
+    </div>
+
+    <form method="post" class="confirm-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-lg">
+            نعم، احذف
+        </button>
+        <a href="javascript:history.back()" class="btn btn-lg">
+            إلغاء
+        </a>
+    </form>
+</div>
+{% endblock %}

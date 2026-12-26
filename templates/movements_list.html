@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}سجل الحركات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📋 سجل الحركات</h2>
+</div>
+
+<!-- فلاتر البحث -->
+<form method="get" class="filter-form" style="display: flex; gap: 15px; margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); align-items: center; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <label style="font-weight: bold; color: #000; font-size: 14px;">من فرع:</label>
+        <select name="from_branch" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; min-width: 180px;">
+            <option value="">كل الفروع</option>
+            {% for b in branches %}
+            <option value="{{ b.code }}" {% if from_branch == b.code %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <label style="font-weight: bold; color: #000; font-size: 14px;">إلى فرع:</label>
+        <select name="to_branch" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; min-width: 180px;">
+            <option value="">كل الفروع</option>
+            {% for b in branches %}
+            <option value="{{ b.code }}" {% if to_branch == b.code %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="padding: 8px 20px;">فلتر</button>
+
+    <a href="/export/movements/?from_branch={{ from_branch }}&to_branch={{ to_branch }}" 
+       class="btn" 
+       style="background: #00897b; color: white; padding: 8px 20px; text-decoration: none; border-radius: 4px;">
+        📊 تصدير إكسيل
+    </a>
+
+    {% if from_branch or to_branch %}
+    <a href="/movements/" class="btn" style="background: #e0e0e0; color: #333; padding: 8px 20px;">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+<!-- التعديل هنا: page_obj بدل movements -->
+{% if page_obj %}
+<div class="table-responsive" style="width: 100%; max-width: 1200px; margin: 0 auto; overflow-x: auto;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>التاريخ والوقت</th>
+                <th>كود الأصل / السيارة</th>
+                <th>نوع الحركة</th>
+                <th>من</th>
+                <th>إلى</th>
+                <th>بواسطة</th>
+                <th>ملاحظات</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- التعديل هنا: page_obj بدل movements -->
+            {% for m in page_obj %}
+            <tr>
+                <!-- التاريخ والوقت -->
+                <td style="white-space: nowrap;">
+                    <strong>{{ m.movement_date|date:"d-M-Y" }}</strong><br>
+                    <small style="color: #666;">{{ m.movement_date|date:"H:i" }}</small>
+                </td>
+                
+                <!-- الكود -->
+                <td>
+                    {% if m.category_type %}
+                        <code style="background: #e8eaf6; color: #000;">{{ m.category_type.full_code }}</code>
+                    {% elif m.vehicle %}
+                        <code style="background: #e0f2f1; color: #00695c;">{{ m.vehicle.barcode }}</code>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                
+                <!-- نوع الحركة -->
+                <td>
+                    <span class="badge badge-working" style="padding: 6px 12px; border-radius: 20px;">
+                        {{ m.get_movement_type_display }}
+                    </span>
+                </td>
+                
+                <!-- عمود (من) -->
+                <td style="position: relative;">
+                    {% if m.movement_type == 'return_maintenance' %}
+                        <strong style="color: #e65100;">الورشة (الصيانة)</strong><br>
+                        <small style="color: #666;">تحت الإصلاح</small>
+                    {% else %}
+                        <div style="cursor: help;">
+                            <strong>
+                                {% if m.from_branch %}
+                                    {{ m.from_branch.name }}
+                                {% elif m.category_type and m.category_type.branch %}
+                                    {{ m.category_type.branch.name }}
+                                {% elif m.vehicle and m.vehicle.branch %}
+                                    {{ m.vehicle.branch.name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong><br>
+                            <small style="color: #666;">
+                                {% if m.from_location %}
+                                    {{ m.from_location.name }}
+                                {% elif m.category_type and m.category_type.location %}
+                                    {{ m.category_type.location.name }}
+                                {% elif m.vehicle and m.vehicle.location %}
+                                    {{ m.vehicle.location.name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </small>
+                            
+                            <!-- Tooltip -->
+                            {% if m.from_branch or m.category_type or m.vehicle %}
+                            <div class="simple-tooltip">
+                                {% if m.category_type %}
+                                    <span>القطاع: {{ m.category_type.sector.name|default:"-" }}</span>
+                                    <span>الطابق: {{ m.category_type.floor.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ m.category_type.room_number|default:"-" }}</span>
+                                    <span>الحيازة: {{ m.category_type.possession_form_no|default:"-" }}</span>
+                                {% elif m.vehicle %}
+                                    <span>القطاع: {{ m.vehicle.sector.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ m.vehicle.room_number|default:"-" }}</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
+
+                <!-- عمود (إلى) -->
+                <td style="position: relative;">
+                    {% if m.movement_type == 'maintenance' %}
+                        <strong style="color: #e65100;">الورشة (الصيانة)</strong><br>
+                        <small style="color: #666;">تحت الإصلاح</small>
+                    {% elif m.movement_type == 'dispose' %}
+                        <strong style="color: #c62828;">خارج الخدمة</strong><br>
+                        <small style="color: #666;">(مستبعد)</small>
+                    {% else %}
+                        <div style="cursor: help;">
+                            <strong>
+                                {% if m.to_branch %}
+                                    {{ m.to_branch.name }}
+                                {% elif m.category_type and m.category_type.branch %}
+                                    {{ m.category_type.branch.name }}
+                                {% elif m.vehicle and m.vehicle.branch %}
+                                    {{ m.vehicle.branch.name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong><br>
+                            <small style="color: #666;">
+                                {% if m.to_location %}
+                                    {{ m.to_location.name }}
+                                {% elif m.category_type and m.category_type.location %}
+                                    {{ m.category_type.location.name }}
+                                {% elif m.vehicle and m.vehicle.location %}
+                                    {{ m.vehicle.location.name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </small>
+                            
+                            <!-- Tooltip -->
+                            {% if m.to_branch or m.category_type or m.vehicle %}
+                            <div class="simple-tooltip">
+                                {% if m.to_sector %}
+                                    <span>القطاع: {{ m.to_sector.name }}</span>
+                                    <span>الطابق: {{ m.to_floor.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ m.to_room|default:"-" }}</span>
+                                    <span>الحيازة: {{ m.to_possession|default:"-" }}</span>
+                                {% elif m.category_type %}
+                                    <span>القطاع: {{ m.category_type.sector.name|default:"-" }}</span>
+                                    <span>الطابق: {{ m.category_type.floor.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ m.category_type.room_number|default:"-" }}</span>
+                                    <span>الحيازة: {{ m.category_type.possession_form_no|default:"-" }}</span>
+                                {% elif m.vehicle %}
+                                    <span>القطاع: {{ m.vehicle.sector.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ m.vehicle.room_number|default:"-" }}</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
+                
+                <!-- بواسطة -->
+                <td>
+                    {% if m.created_by %}
+                        <strong style="color: #1a237e; font-size: 13px;">{{ m.created_by.profile.full_name|default:m.created_by.username }}</strong>
+                    {% else %}
+                        <span style="color: #999;">-</span>
+                    {% endif %}
+                </td>
+
+                <!-- ملاحظات -->
+                <td>
+                    {% if m.notes %}
+                        <span title="{{ m.notes }}" style="cursor: help;">
+                            {{ m.notes|truncatechars:30 }}
+                        </span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                
+                <!-- إجراءات -->
+                <td style="text-align: center;">
+                    {% if m.category_type %}
+                        <a href="/category-type/{{ m.category_type.id }}/" 
+                           style="display: inline-block; padding: 6px 12px; background-color: #ddac50; border: 1px solid #ccc; border-radius: 4px; color: white; text-decoration: none; font-size: 12px;">
+                           عرض النوع
+                        </a>
+                    {% elif m.vehicle %}
+                        <a href="/vehicles/{{ m.vehicle.id }}/" 
+                           style="display: inline-block; padding: 6px 12px; background-color: #ddac50; border: 1px solid #ccc; border-radius: 4px; color: white; text-decoration: none; font-size: 12px;">
+                           عرض السيارة
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- أزرار التنقل بين الصفحات (Pagination) -->
+<div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; margin-bottom: 30px;">
+    
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if from_branch %}&from_branch={{ from_branch }}{% endif %}{% if to_branch %}&to_branch={{ to_branch }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">الأولى</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if from_branch %}&from_branch={{ from_branch }}{% endif %}{% if to_branch %}&to_branch={{ to_branch }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">السابقة</a>
+    {% endif %}
+
+    <span style="font-weight: bold; color: #1a237e; padding: 0 15px;">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if from_branch %}&from_branch={{ from_branch }}{% endif %}{% if to_branch %}&to_branch={{ to_branch }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">التالية</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if from_branch %}&from_branch={{ from_branch }}{% endif %}{% if to_branch %}&to_branch={{ to_branch }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">الأخيرة</a>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="empty">
+    <p>لا توجد حركات مسجلة تطابق هذا الفلتر.</p>
+    <a href="/movements/" class="btn">عرض كل الحركات</a>
+</div>
+{% endif %}
+
+<!-- ستايل الـ Tooltip البسيط جداً -->
+<style>
+    .simple-tooltip {
+        display: none;
+        position: absolute;
+        top: 100%; 
+        right: 0;
+        background: #333;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 1000;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        line-height: 1.6;
+        text-align: right;
+    }
+
+    .simple-tooltip span {
+        display: block;
+    }
+
+    div:hover > .simple-tooltip {
+        display: block;
+    }
+</style>
+
+{% endblock %}

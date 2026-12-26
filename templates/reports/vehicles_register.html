@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}سجل السيارات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/reports/" class="btn-back">← رجوع للتقارير</a>
+    <h2>🚗 سجل السيارات</h2>
+</div>
+
+<form method="get" class="filter-form" style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+    <!-- (نفس الفلاتر اللي عندك) -->
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">من تاريخ:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">إلى تاريخ:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">الفرع:</label>
+        <select name="branch" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">كل الفروع</option>
+            {% for b in branches %}
+            <option value="{{ b.code }}" {% if branch_filter == b.code %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">التأمين:</label>
+        <select name="insured" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">الكل</option>
+            <option value="yes" {% if insured_filter == 'yes' %}selected{% endif %}>مؤمَّن عليه </option>
+            <option value="no" {% if insured_filter == 'no' %}selected{% endif %}>غير مؤمَّن عليه </option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary" style="padding: 9px 20px;">عرض التقرير</button>
+    
+    <a href="/reports/export/vehicles/?start_date={{ start_date }}&end_date={{ end_date }}&branch={{ branch_filter }}&insured={{ insured_filter }}" class="btn" style="background: #00897b; color: white; padding: 9px 20px; text-decoration: none; border-radius: 4px;">📊 تصدير إكسيل</a>
+</form>
+
+{% if page_obj %}
+<div class="table-responsive" style="background: white; border-radius: 8px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); overflow-x: auto;">
+    <table class="data-table" style="font-size: 13px; width: 100%; border-collapse: collapse; white-space: nowrap;">
+        <thead>
+            <tr style="background: #f5f5f5;">
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الباركود</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">كود السيارة</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">اسم السيارة</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الفرع</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">رقم اللوحة</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">رقم الموتور</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">رقم الشاسيه</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">التأمين</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">تاريخ الشراء</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">القيمة عند الشراء</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">القسط الشهري</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">مجمع الإهلاك</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">صافي القيمة</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الحالة</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in page_obj %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 8px;"><code style="font-size: 11px;">{{ v.barcode }}</code></td>
+                <td style="padding: 8px;"><code style="font-size: 11px;">{{ v.manual_code }}</code></td>
+                <td style="padding: 8px;">{{ v.name }}</td>
+                <td style="padding: 8px;">{{ v.branch.name }}</td>
+                <td style="padding: 8px;">{{ v.plate_number|default:"-" }}</td>
+                <td style="padding: 8px;">{{ v.motor_number|default:"-" }}</td>
+                <td style="padding: 8px;">{{ v.chassis_number|default:"-" }}</td>
+                <td style="padding: 8px;">
+                    {% if v.is_insured %}<span class="badge badge-working">مؤمَّن عليه</span>{% else %}<span class="badge badge-damaged">غير مؤمَّن عليه </span>{% endif %}
+                </td>
+                <td style="padding: 8px;">{{ v.purchase_date|date:"Y-m-d"|default:"-" }}</td>
+                <td style="padding: 8px;">{{ v.price|floatformat:"2"|intcomma }}</td>
+                <td style="padding: 8px;">{{ v.calc_monthly_dep|floatformat:"2"|intcomma }}</td>
+                <td style="padding: 8px; color: #c62828;">{{ v.calc_accumulated_dep|floatformat:"2"|intcomma }}</td>
+                <td style="padding: 8px; color: #2e7d32; font-weight: bold;">
+                    {% if v.calc_book_value <= 0 %}مستهلكة{% else %}{{ v.calc_book_value|floatformat:"2"|intcomma }}{% endif %}
+                </td>
+                <td style="padding: 8px;"><span class="badge badge-{{ v.efficiency }}">{{ v.get_efficiency_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;"><p>لا توجد سيارات.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة حركة للسيارة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/vehicles/{{ vehicle.id }}/" class="btn-back">← رجوع للسيارة</a>
+    <h2>إضافة حركة للسيارة: {{ vehicle.manual_code }}</h2>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+
+    <!-- بيانات المكان الحالي -->
+    <div class="detail-grid" style="margin-bottom: 25px;">
+        <div class="detail-item">
+            <label>الفرع الحالي:</label>
+            <strong>{{ vehicle.branch.name }}</strong>
+        </div>
+        <div class="detail-item">
+            <label>الموقع الحالي:</label>
+            <strong>{{ vehicle.location.name }}</strong>
+        </div>
+    </div>
+
+        <div class="form-row">
+        <label>نوع الحركة *</label>
+        <select name="movement_type" id="id_movement_type" required>
+            <option value="">-- اختر نوع الحركة --</option>
+            
+            {% if vehicle.efficiency == 'under_repair' %}
+                <!-- لو في الصيانة -->
+                <option value="return_maintenance">استلام من الصيانة</option>
+                <option value="dispose">استبعاد</option>
+            {% else %}
+                <!-- لو مش في الصيانة -->
+                <option value="transfer_branch">نقل من فرع لفرع</option>
+                <option value="transfer_location">نقل من موقع لموقع (داخل نفس الفرع)</option>
+                <option value="maintenance">إدخال للصيانة</option>
+                <option value="dispose">استبعاد</option>
+            {% endif %}
+        </select>
+    </div>
+
+    <!-- حقل: إلى فرع -->
+    <div class="form-row" id="row_to_branch" style="display: none;">
+        <label>إلى فرع *</label>
+        <select name="to_branch" id="id_to_branch">
+            <option value="">-- اختر الفرع --</option>
+            {% for b in branches %}
+                {% if b.code != vehicle.branch_id %}
+                <option value="{{ b.code }}">{{ b.name }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- حقل: إلى موقع -->
+    <div class="form-row" id="row_to_location" style="display: none;">
+        <label>إلى موقع (في نفس الفرع) *</label>
+        <select name="to_location" id="id_to_location">
+            <option value="">-- اختر الموقع --</option>
+            {% for loc in current_locations %}
+                {% if loc.code != vehicle.location_id %}
+                <option value="{{ loc.code }}">{{ loc.name }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- حقل حالة السيارة بعد الصيانة -->
+    <div class="form-row" id="row_efficiency_after" style="display: none; background: #fff3e0; padding: 15px; border-radius: 6px; border: 1px solid #ffcc80;">
+        <label>الحالة الفنية بعد الصيانة *</label>
+        <select name="efficiency_after" id="id_efficiency_after">
+            <option value="">-- اختر الحالة --</option>
+            {% for val, label in efficiency_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label>ملاحظات</label>
+        <textarea name="notes" rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ الحركة</button>
+        <a href="/vehicles/{{ vehicle.id }}/" class="btn">إلغاء</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const movementSelect = document.getElementById('id_movement_type');
+    const rowToBranch = document.getElementById('row_to_branch');
+    const rowToLocation = document.getElementById('row_to_location');
+    const rowEfficiencyAfter = document.getElementById('row_efficiency_after');
+    
+    const toBranchInput = document.getElementById('id_to_branch');
+    const toLocationInput = document.getElementById('id_to_location');
+    const efficiencyAfterSelect = document.getElementById('id_efficiency_after');
+
+    function toggleFields() {
+        const val = movementSelect.value;
+
+        // إخفاء الكل في البداية وإزالة شرط الإجبار
+        rowToBranch.style.display = 'none';
+        rowToLocation.style.display = 'none';
+        rowEfficiencyAfter.style.display = 'none';
+        
+        toBranchInput.required = false;
+        toLocationInput.required = false;
+        efficiencyAfterSelect.required = false;
+
+        // إظهار الحقل المناسب بناءً على الاختيار
+        if (val === 'transfer_branch') {
+            rowToBranch.style.display = 'block';
+            toBranchInput.required = true;
+        } else if (val === 'transfer_location') {
+            rowToLocation.style.display = 'block';
+            toLocationInput.required = true;
+        } else if (val === 'return_maintenance') {
+            // لو اختار استلام من الصيانة، نظهر حقل الحالة
+            rowEfficiencyAfter.style.display = 'block';
+            efficiencyAfterSelect.required = true;
+        }
+    }
+
+    // تشغيل الدالة أول ما الصفحة تفتح
+    toggleFields();
+
+    // تشغيل الدالة لما المستخدم يغير الاختيار
+    if (movementSelect) {
+        movementSelect.addEventListener('change', toggleFields);
+    }
+});
+</script>
+{% endblock %}

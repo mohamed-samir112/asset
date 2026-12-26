@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name_ar }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/branch/{{ branch.code }}/" class="btn-back">← رجوع</a>
+    <h2>{{ category.full_code }} - {{ category.name_ar }}</h2>
+    <a href="/category-type/new/?branch={{ branch.code }}&category={{ category.id }}" 
+       class="btn btn-primary">
+        + إضافة نوع أصل
+    </a>
+</div>
+
+{% if types %}
+<table class="data-table">
+    
+    <tbody>
+        {% for t in types %}
+        <tr>
+            <td><code>{{ t.full_code }}</code></td>
+            <td>{{ t.name_ar }}</td>
+            <td>{{ t.location.name }}</td>
+            <td>{{ t.floor.name }}</td>
+            <td>
+                <span class="badge badge-{{ t.efficiency }}">
+                    {{ t.get_efficiency_display }}
+                </span>
+            </td>
+            <td>
+                <a href="/category-type/{{ t.id }}/" class="btn btn-sm">عرض</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <p>لا توجد أنواع فئات في هذه الفئة.</p>
+    <a href="/category-type/new/?branch={{ branch.code }}&category={{ category.id }}" 
+       class="btn btn-primary">
+        + إضافة نوع أصل جديد
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}سجل الجرد{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📋 سجل عمليات الجرد</h2>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" style="padding: 15px; margin-bottom: 20px; border-radius: 6px; background: {% if message.tags == 'error' %}#ffebee{% else %}#e8f5e9{% endif %}; color: {% if message.tags == 'error' %}#c62828{% else %}#2e7d32{% endif %};">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if page_obj %}
+<div class="table-responsive" style="background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 20px;">
+    <table class="data-table" style="width: 100%; border-collapse: collapse;">
+        <thead style="background: #000; color: white;">
+            <tr>
+                <th style="padding: 12px; text-align: right;">التاريخ</th>
+                <th style="padding: 12px; text-align: right;">الفرع</th>
+                <th style="padding: 12px; text-align: right;">الموقع</th>
+                <th style="padding: 12px; text-align: right;">بواسطة</th> <!-- العمود الجديد -->
+                <th style="padding: 12px; text-align: right;">الحالة</th>
+                <th style="padding: 12px; text-align: right;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in page_obj %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 12px; white-space: nowrap;">
+                    {{ s.start_date|date:"Y-m-d" }}<br>
+                    <small style="color: #666;">{{ s.start_date|date:"H:i" }}</small>
+                </td>
+                
+                <td style="padding: 12px;">
+                    {% if s.branch %}
+                        {{ s.branch.name }}
+                    {% else %}
+                        <span style="color: #000; font-weight: bold;">🌍 جرد شامل</span>
+                    {% endif %}
+                </td>
+                
+                <td style="padding: 12px;">
+                    {% if s.location %}
+                        {{ s.location.name }}
+                    {% else %}
+                        <span style="color: #666;">كل المواقع</span>
+                    {% endif %}
+                </td>
+
+                <!-- الخلية الجديدة (بواسطة) -->
+                <td style="padding: 12px;">
+                    {% if s.created_by %}
+                        <strong style="color: #e63a2d; font-size: 13px;">{{ s.created_by.profile.full_name|default:s.created_by.username }}</strong>
+                    {% else %}
+                        <span style="color: #999;">-</span>
+                    {% endif %}
+                </td>
+                
+                <td style="padding: 12px;">
+                    {% if s.status == 'open' %}
+                        <span class="badge badge-working" style="background: #e8f5e9; color: #2e7d32; padding: 5px 10px; border-radius: 20px;">مفتوحة (جاري الجرد)</span>
+                    {% else %}
+                        <span class="badge badge-damaged" style="background: #ffebee; color: #c62828; padding: 5px 10px; border-radius: 20px;">مغلقة</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{% url 'inventory_detail' s.id %}" class="btn btn-sm btn-primary" style="padding: 5px 10px; font-size: 13px;">عرض النتائج</a>
+                        
+                        {% if s.status == 'open' %}
+                            <a href="{% url 'inventory_scan' s.id %}" class="btn btn-sm" style="background:#fb8c00; color:white; padding: 5px 10px; font-size: 13px;">متابعة المسح</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- أزرار الترقيم (Pagination) -->
+<div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px;">
+    {% if page_obj.has_previous %}
+        <a href="?page=1" class="btn" style="background: white; border: 1px solid #ddd;">الأولى</a>
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn" style="background: white; border: 1px solid #ddd;">السابقة</a>
+    {% endif %}
+
+    <span style="font-weight: bold; color: #1a237e; padding: 0 15px;">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn" style="background: white; border: 1px solid #ddd;">التالية</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}" class="btn" style="background: white; border: 1px solid #ddd;">الأخيرة</a>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
+    <p style="color: #666; font-size: 16px;">لا توجد عمليات جرد سابقة.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نظام إدارة الأصول{% endblock %}</title>
+    {% load static %}
+    
+    <!-- منع الكاش -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+
+    <!-- كود الـ Responsive -->
+    <style>
+
+        
+        /* --- تنسيقات النافبار الأساسية --- */
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .main-nav a {
+            color: #1a1a1a;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+        .main-nav a:hover {
+            color: #c62828;
+        }
+
+        /* --- تنسيقات الموبايل والتابلت (أقل من 992 بكسل) --- */
+        @media (max-width: 992px) {
+            .main-header .container {
+                flex-direction: row; /* عشان اللوجو والزرار يبقوا في سطر واحد */
+                justify-content: space-between;
+            }
+
+            /* إخفاء اللينكات العادية */
+            .main-nav {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: #ddac50;
+                padding: 10px 0;
+                margin-top: 10px;
+                border-radius: 8px;
+                order: 3; /* عشان ينزل تحت اللوجو */
+            }
+            
+            /* إظهار القائمة لما نضغط على الزرار */
+            .main-nav.active {
+                display: flex;
+            }
+
+            .main-nav a {
+                padding: 10px;
+                width: 100%;
+                text-align: center;
+                border-bottom: 1px solid rgba(0,0,0,0.1);
+            }
+
+            /* إظهار زرار الهامبرجر */
+            .mobile-nav-toggle {
+                display: block !important;
+            }
+
+            /* تظبيط باقي العناصر */
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            .page-header h2 {
+                font-size: 20px;
+            }
+            
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-form input, .filter-form select, .filter-form button, .filter-form a {
+                width: 100% !important;
+                margin-bottom: 10px;
+            }
+            
+            .cards-grid, .stats-cards {
+                grid-template-columns: 1fr !important;
+            }
+
+            main.container {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+        }
+
+        /* --- شاشات التابلت المتوسطة --- */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .cards-grid, .stats-cards {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <!-- الهيدر والفوتر بيظهروا بس لو المستخدم مش في صفحة اللوجين -->
+    {% if request.resolver_match.url_name != 'login' %}
+    <header class="main-header" style="border-bottom: 3px solid #222; box-shadow: none; background: #ddac50; padding: 10px 0;">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            
+            <!-- اللوجو واسم النظام -->
+            <h1 style="margin: 0;">
+                <a href="/dashboard/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: white;">
+                    <img src="{% static 'images/logo.png' %}" alt="Logo" style="height: 50px; width: auto; border-radius: 4px;">
+                    <span style="font-size: 20px; color: #1a1a1a; font-weight: bold;">نظام إدارة الأصول</span>
+                </a>
+            </h1>
+
+            <!-- زرار الهامبرجر (يظهر في الموبايل بس) -->
+            <button class="mobile-nav-toggle" style="display: none; background: none; border: none; font-size: 30px; cursor: pointer; color: #1a1a1a;">
+                ☰
+            </button>
+
+            <!-- روابط النافبار -->
+            <!-- روابط النافبار -->
+            <nav class="main-nav">
+                <a href="/reports/">📊 التقارير</a>
+                <a href="/branches/">🏢 إدارة الفروع</a>
+                <a href="/vehicles/" class="nav-vehicles">🚗 إدارة وسائل نقل</a>
+                <a href="/main-assets/">📦 فئات ومجموعات الأصول</a>
+                <a href="/movements/">📋 سجل الحركات</a>
+                <a href="/inventory/">📝 سجل الجرد</a>
+                <a href="{% url 'forms_menu' %}">📄 النماذج</a>      
+                
+                {% if request.user.is_superuser %}
+                    <a href="{% url 'user_list' %}">👥 إدارة المستخدمين</a>
+                    <a href="{% url 'backup_database' %}">💾 نسخة احتياطية</a>
+                {% endif %}
+                
+                <!-- قائمة المستخدم المنسدلة -->
+                
+                
+                <!-- قائمة المستخدم المنسدلة -->
+                <div class="user-dropdown" style="position: relative; display: inline-block; margin-right: 15px;">
+                    <button class="dropdown-btn" style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 14px; padding: 5px;">
+                        <span style="font-size: 20px;">👤</span>
+                        <span style="color: #c62828; font-weight: bold;">{{ request.user.profile.full_name|default:request.user.username }}</span>
+                        <span style="font-size: 10px; color: #000;">▼</span>
+                    </button>
+                    
+                    <div class="dropdown-content" style="display: none; position: absolute; left: 0; top: 100%; background-color: white; min-width: 220px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1000; border-radius: 8px; overflow: hidden; margin-top: 5px;">
+                        
+                        <!-- بيانات المستخدم السريعة -->
+                        <div style="padding: 15px; border-bottom: 1px solid #eee; text-align: right;">
+                            <strong style="color: #1a237e; display: block;">{{ request.user.profile.full_name|default:request.user.username }}</strong>
+                            <small style="color: #666;">{{ request.user.profile.job_title|default:"-" }}</small>
+                        </div>
+                        
+                        <!-- اللينكات -->
+                        <a href="{% url 'profile' %}" style="color: #333; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #eee; font-size: 14px;">
+                            👤 عرض الملف الشخصي
+                        </a>
+                        <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" style="background: none; border: none; width: 100%; text-align: right; color: #c62828; padding: 12px 16px; cursor: pointer; font-family: inherit; font-size: 14px;">
+                                🚪 تسجيل الخروج
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="container" style="padding-top: 30px; padding-bottom: 50px;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" style="padding: 15px; margin-bottom: 20px; border-radius: 6px; 
+                {% if message.tags == 'error' %} background: #ffebee; color: #c62828; 
+                {% elif message.tags == 'success' %} background: #e8f5e9; color: #2e7d32; 
+                {% else %} background: #e3f2fd; color: #0d47a1; {% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- الفوتر بيظهر بس لو المستخدم مش في صفحة اللوجين -->
+    {% if request.resolver_match.url_name != 'login' %}
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2026 نظام إدارة الأصول Ver 0.1. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+    {% endif %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+<script>
+    // لو الصفحة جاية من الكاش (زرار الباك)، بنجبر المتصفح يجيبها من السيرفر
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>
+<script>
+    // كود فتح وقفل قائمة المستخدم
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropdownBtn = document.querySelector('.dropdown-btn');
+        const dropdownContent = document.querySelector('.dropdown-content');
+        
+        if (dropdownBtn) {
+            dropdownBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownContent.style.display = (dropdownContent.style.display === 'block') ? 'none' : 'block';
+            });
+            
+            window.addEventListener('click', function(e) {
+                if (!e.target.matches('.dropdown-btn') && !dropdownBtn.contains(e.target)) {
+                    dropdownContent.style.display = 'none';
+                }
+            });
+        }
+    });
+
+    // كود فتح وقفل القائمة في الموبايل (الهامبرجر)
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
+        const mainNav = document.querySelector('.main-nav');
+        
+        if (mobileNavToggle && mainNav) {
+            mobileNavToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                mainNav.classList.toggle('active');
+            });
+        }
+    });
+</script>
+
+</html>

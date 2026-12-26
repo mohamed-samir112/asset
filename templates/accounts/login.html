@@ -1,0 +1,227 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | نظام إدارة الأصول</title>
+    
+    <!-- منع الكاش -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    
+    <!-- مكتبة خطوط جوجل (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* الخلفية مع اللوجو والطبقة الشفافة */
+        body {
+            background-image: url('{% static "images/logo.png" %}');
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 50%; /* صغرنا حجم اللوجو في الخلفية عشان ميبقاش مزعج */
+            background-attachment: fixed;
+            background-color: #111; /* لون خلفية غامق */
+            
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* الطبقة الشفافة (Overlay) */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75); /* أسود شفاف 75% */
+            z-index: 1;
+        }
+
+        .login-card {
+            background: white;
+            padding: 30px 25px; /* قللنا الـ padding عشان الطول */
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px; /* عرض مناسب */
+            border-top: 6px solid #ddac50;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-area {
+            margin-bottom: 20px;
+        }
+        .logo-area img {
+            width: 90px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+        .logo-area h2 {
+            color: #1a237e;
+            margin: 0;
+            font-weight: 900;
+            font-size: 22px;
+        }
+
+        .error-box {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            border-right: 4px solid #c62828;
+            text-align: right;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: right;
+            position: relative;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #444;
+            font-size: 13px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+            direction: ltr;
+            text-align: right;
+        }
+        .input-group input:focus {
+            border-color: #ddac50;
+            outline: none;
+        }
+
+        .password-toggle {
+            position: absolute;
+            left: 15px;
+            top: 36px;
+            cursor: pointer;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 8px;
+            background: #ddac50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            margin-top: 10px;
+        }
+        .btn-login:hover {
+            background: #c99b45;
+        }
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-area">
+            <img src="{% static 'images/logo.png' %}" alt="Logo">
+            <h2>نظام إدارة الأصول</h2>
+        </div>
+
+        {% if error_msg %}
+            <div class="error-box">
+                ❌ {{ error_msg }}
+            </div>
+        {% endif %}
+
+        <form method="post" autocomplete="off" id="loginForm">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <label>كود المستخدم (ID)</label>
+                <input type="text" name="username" id="usernameInput" required placeholder="أدخل الكود الوظيفي..." 
+                       value="{{ username_val|default:'' }}" autocomplete="off">
+                <div id="error-msg" style="color: #c62828; font-size: 13px; margin-top: 5px; font-weight: bold; display: none;"></div>
+            </div>
+
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" name="password" id="passwordInput" required placeholder="أدخل كلمة المرور..." autocomplete="new-password">
+                <span class="password-toggle" onclick="togglePassword()" id="toggleIcon">👁️</span>
+            </div>
+
+            <button type="submit" class="btn-login">
+                🔐 تسجيل الدخول
+            </button>
+        </form>
+        
+        <div class="footer-text">
+            &copy; 2026 نظام إدارة الأصول. جميع الحقوق محفوظة.
+        </div>
+    </div>
+
+    <script>
+        // دالة إظهار/إخفاء الباسورد
+        function togglePassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleIcon = document.getElementById('toggleIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.innerText = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.innerText = '👁️';
+            }
+        }
+
+        // التحقق من الكود قبل الإرسال (9 أرقام)
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const usernameInput = document.getElementById('usernameInput');
+            const errorDiv = document.getElementById('error-msg');
+            const value = usernameInput.value.trim();
+
+            // إخفاء رسالة الخطأ القديمة
+            errorDiv.style.display = 'none';
+            errorDiv.innerText = '';
+            usernameInput.style.borderColor = '#e0e0e0';
+
+            // لو الكود مش 9 أرقام
+            if (!/^\d{9}$/.test(value)) {
+                e.preventDefault();
+                errorDiv.innerText = 'كود المستخدم يجب أن يكون 9 أرقام فقط!';
+                errorDiv.style.display = 'block';
+                usernameInput.style.borderColor = '#c62828';
+            }
+        });
+    </script>
+
+</body>
+</html>

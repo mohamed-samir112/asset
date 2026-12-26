@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}إضافة مستخدم جديد{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="javascript:history.back()" class="btn-back">← رجوع</a>
+    <h2>👤 إضافة مستخدم جديد</h2>
+</div>
+
+<div class="form" style="max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 15px; margin-bottom: 20px; border-radius: 6px; background: {% if message.tags == 'error' %}#ffebee{% else %}#e8f5e9{% endif %}; color: {% if message.tags == 'error' %}#c62828{% else %}#2e7d32{% endif %};">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- الاسم الأول والأخير -->
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label style="display:block; font-weight:bold; margin-bottom:5px;">الاسم الأول *</label>
+                <input type="text" name="first_name" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="flex: 1;">
+                <label style="display:block; font-weight:bold; margin-bottom:5px;">الاسم الأخير *</label>
+                <input type="text" name="last_name" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+        </div>
+
+        <!-- الإدارة والوظيفة -->
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label style="display:block; font-weight:bold; margin-bottom:5px;">الإدارة *</label>
+                <input type="text" name="department" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <div style="flex: 1;">
+                <label style="display:block; font-weight:bold; margin-bottom:5px;">الوظيفة *</label>
+                <input type="text" name="job_title" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+        </div>
+
+        <!-- الكود الوظيفي (وهو اللي هيتم الدخول بيه) -->
+        <div class="form-row" style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">الكود الوظيفي*</label>
+            <input type="text" name="employee_id" required pattern="\d{9}" title="يجب أن يكون 9 أرقام" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+            <small style="color: #666; font-size: 12px;">سيتم استخدام هذا الكود لتسجيل الدخول للنظام.</small>
+        </div>
+
+        <hr style="margin: 20px 0; border:0; border-top:1px solid #eee;">
+
+        <!-- بيانات الدخول (الباسورد بس) -->
+                <!-- بيانات الدخول (الباسورد بس) -->
+        <div class="form-row" style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">كلمة المرور *</label>
+            <div style="position: relative;">
+                <input type="password" name="password" id="passwordInput" required pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$" title="8 أحرف على الأقل، يجب أن تحتوي على حروف وأرقام" placeholder="8 أحرف وأرقام على الأقل" style="width:100%; padding:10px; padding-left: 40px; border:1px solid #ddd; border-radius:4px;">
+                
+                <!-- أيقونة العين -->
+                <span onclick="togglePassword()" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; color: #666;">
+                    👁️
+                </span>
+            </div>
+        </div>
+
+        <!-- الصلاحية -->
+        <div class="form-row" style="margin-bottom: 25px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">الصلاحية (المجموعة) *</label>
+            <select name="group" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                <option value="">-- اختر صلاحية المستخدم --</option>
+                {% for group in groups %}
+                    <option value="{{ group.id }}">{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-actions" style="text-align: center;">
+            <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 16px;">💾 حفظ المستخدم</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('passwordInput');
+        const icon = event.target;
+
+        // لو الباسورد مخفي، نظهره
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.innerText = '🙈'; // أيقونة القرد (إخفاء)
+        } 
+        // لو ظاهر، نخفيه
+        else {
+            passwordInput.type = 'password';
+            icon.innerText = '👁️'; // أيقونة العين (إظهار)
+        }
+    }
+</script>
+
+{% endblock %}

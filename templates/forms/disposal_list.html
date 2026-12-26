@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}سجل نماذج الاستبعاد{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{% url 'forms_menu' %}" class="btn-back">← رجوع للنماذج</a>
+    <h2>📄 سجل نماذج الاستبعاد</h2>
+    <a href="{% url 'disposal_form' %}" class="btn btn-primary" style="background: #ddac50; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none;">+ إضافة نموذج جديد</a>
+</div>
+
+<form method="get" class="filter-form" style="margin-bottom: 20px; display: flex; gap: 10px;">
+    <input type="text" name="q" placeholder="ابحث بالسيريال أو اسم الأصل..." value="{{ query }}" style="padding: 10px; width: 300px; border: 1px solid #ccc; border-radius: 4px;">
+    <button type="submit" class="btn btn-primary" style="padding: 10px 20px; background: #ddac50; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">بحث</button>
+    {% if query %}
+        <a href="{% url 'disposal_list' %}" class="btn" style="padding: 10px 20px; background: #e0e0e0; color: #333; text-decoration: none; border-radius: 4px;">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+{% if disposals %}
+<div class="table-responsive" style="background: white; border-radius: 8px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+    <table class="data-table" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                <th style="padding: 12px; text-align: right;">الرقم المسلسل</th>
+                <th style="padding: 12px; text-align: right;">وصف الأصل</th>
+                <th style="padding: 12px; text-align: right;">الإدارة</th>
+                <th style="padding: 12px; text-align: right;">تاريخ الاستلام</th>
+                <th style="padding: 12px; text-align: right;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in disposals %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;"><strong style="color: #c62828;">{{ d.serial_number }}</strong></td>
+                <td style="padding: 10px;">{{ d.asset_description }}</td>
+                <td style="padding: 10px;">{{ d.department }}</td>
+                <td style="padding: 10px;">{{ d.receipt_date|date:"Y-m-d"|default:"-" }}</td>
+                <td style="padding: 10px;">
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{% url 'disposal_print' d.pk %}" class="btn btn-sm btn-primary" target="_blank" style="background: #1a237e; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 12px;">🖨️ عرض / طباعة</a>
+                        <a href="{% url 'disposal_edit' d.pk %}" class="btn btn-sm" style="background: #fb8c00; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 12px;">✏️ تعديل</a>
+                        <form method="post" action="{% url 'disposal_delete' d.pk %}" style="display:inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا النموذج؟');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger" style="background: #c62828; color: white; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">🗑️ حذف</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
+    <p style="color: #666;">لا توجد نماذج مسجلة بعد.</p>
+</div>
+{% endif %}
+{% endblock %}

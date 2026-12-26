@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}نموذج نقل حيازة أصول ثابتة{% endblock %}
+
+{% block content %}
+<div class="no-print" style="text-align: center; margin-bottom: 18px; background: #e3f2fd; padding: 14px; border-radius: 8px;">
+    <h3 style="color: #1a237e; margin-bottom: 8px;">نموذج نقل حيازة أصول ثابتة</h3>
+    <p style="color: #666; margin-bottom: 12px;">املأ البيانات في السطور المنقطة ثم اضغط حفظ.</p>
+    <div style="display: flex; justify-content: center; gap: 10px;">
+        <button type="submit" form="transferForm" style="background: #2e7d32; color: #fff; padding: 9px 28px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;">
+            💾 حفظ النموذج
+        </button>
+        <a href="{% url 'transfer_list' %}" style="background: #ccc; color: #333; padding: 9px 25px; text-decoration: none; border-radius: 6px; font-size: 16px; font-weight: bold;">
+            رجوع للقائمة
+        </a>
+    </div>
+</div>
+
+<form method="post" id="transferForm">
+    {% csrf_token %}
+    <div style="max-width: 210mm; margin: 0 auto; background: #fff; border: 2px solid #000; padding: 18px 25px; box-sizing: border-box;">
+
+        <!-- الهيدر: اللوجو على الشمال والعنوان والرقم المسلسل في المنتصف -->
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+            <tr>
+                <td style="width: 22%;"></td>
+                <td style="width: 56%; text-align: center; vertical-align: middle;">
+                    <h2 style="margin: 0; font-size: 20px; font-weight: bold; text-decoration: underline;">نموذج نقل حيازة أصول ثابتة</h2>
+                    <div style="font-size: 18px; font-weight: bold; color: #c62828; margin-top: 4px;">
+                        {% if obj %}{{ obj.serial_number }}{% else %}0000001{% endif %}
+                    </div>
+                </td>
+                <td style="width: 22%; text-align: left; vertical-align: top;">
+                    <img src="{% static 'images/logo.png' %}" alt="Logo" style="height: 55px;">
+                </td>
+            </tr>
+        </table>
+
+        <!-- بيانات الأصل -->
+        <div style="background-color: #fff; color: #000; text-align: center; font-weight: bold; padding: 4px; border: 1px solid #000; font-size: 13px; margin-bottom: 10px;">
+            بيانات الأصل
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">وصف الأصل:</span>
+            <input type="text" name="asset_description" value="{{ obj.asset_description|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+    <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">الرقم المسلسل للأصل:</span>
+    <input type="text" name="asset_serial" value="{{ obj.asset_serial|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+</div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">باركود الأصل:</span>
+            <input type="text" name="barcode" value="{{ obj.barcode|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">رقم الغرفة الموجود بها الأصل:</span>
+            <input type="text" name="room_number" value="{{ obj.room_number|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">صافي القيمة الدفترية للأصل المبلغ بالأرقام:</span>
+            <input type="text" name="book_value" value="{{ obj.book_value|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 12px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">المبلغ بالحروف: فقط</span>
+            <input type="text" name="book_value_words" value="{{ obj.book_value_words|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px; text-align: center;">
+            <span style="font-weight: bold; white-space: nowrap; margin-right: 6px;">جنيه مصري لا غير</span>
+        </div>
+
+        <!-- تفاصيل الحيازة الجديدة للأصل -->
+        <div style="background-color: #fff; color: #000; text-align: center; font-weight: bold; padding: 4px; border: 1px solid #000; font-size: 13px; margin-bottom: 10px;">
+            تفاصيل الحيازة الجديدة للأصل
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">الإدارة:</span>
+            <input type="text" name="new_department" value="{{ obj.new_department|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">إسم المستخدم:</span>
+            <input type="text" name="new_user_name" value="{{ obj.new_user_name|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">وظيفة المستخدم:</span>
+            <input type="text" name="new_user_title" value="{{ obj.new_user_title|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">رقم الغرفة التي سيتواجد بها الأصل:</span>
+            <input type="text" name="new_room" value="{{ obj.new_room|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">إمضاء المستخدم الجديد للأصل:</span>
+            <input type="text" name="new_user_signature" value="{{ obj.new_user_signature|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">تاريخ الاستلام:</span>
+            <input type="text" name="receipt_date" value="{{ obj.receipt_date|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 12px;">
+            <span style="font-weight: bold;">حالة الأصل:</span>
+            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                <input type="checkbox" name="asset_status" value="صالح للاستخدام" {% if obj.asset_status == "صالح للاستخدام" %}checked{% endif %}>
+                <span>صالح للاستخدام</span>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                <input type="checkbox" name="asset_status" value="غير صالح للإستخدام" {% if obj.asset_status == "غير صالح للإستخدام" %}checked{% endif %}>
+                <span>غير صالح للإستخدام</span>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                <input type="checkbox" name="asset_status" value="يحتاج لإصلاح" {% if obj.asset_status == "يحتاج لإصلاح" %}checked{% endif %}>
+                <span>يحتاج لإصلاح</span>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                <input type="checkbox" name="asset_status" value="تالف" {% if obj.asset_status == "تالف" %}checked{% endif %}>
+                <span>تالف</span>
+            </label>
+        </div>
+
+        <!-- تفاصيل إنتهاء الحيازة السابقة للأصل -->
+        <div style="background-color: #fff; color: #000; text-align: center; font-weight: bold; padding: 4px; border: 1px solid #000; font-size: 13px; margin-bottom: 10px;">
+            تفاصيل إنتهاء الحيازة السابقة للأصل
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">الإدارة:</span>
+            <input type="text" name="old_department" value="{{ obj.old_department|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">إسم المستخدم:</span>
+            <input type="text" name="old_user_name" value="{{ obj.old_user_name|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">وظيفة المستخدم:</span>
+            <input type="text" name="old_user_title" value="{{ obj.old_user_title|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">إمضاء المستخدم السابق للأصل:</span>
+            <input type="text" name="old_user_signature" value="{{ obj.old_user_signature|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 12px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">تاريخ التسليم:</span>
+            <input type="text" name="handover_date" value="{{ obj.handover_date|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <!-- خاص بالإدارة المالية -->
+        <div style="background-color: #fff; color: #000; text-align: center; font-weight: bold; padding: 4px; border: 1px solid #000; font-size: 13px; margin-bottom: 10px;">
+            خاص بالإدارة المالية
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">رقم نموذج حيازة الأصول الثابتة:</span>
+            <input type="text" name="possession_form_no" value="{{ obj.possession_form_no|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">الفئة المحاسبية للأصل الثابت في دليل الحسابات:</span>
+            <input type="text" name="account_category" value="{{ obj.account_category|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <div style="display: flex; align-items: flex-end; margin-bottom: 14px;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">رقم حساب الأصل الثابت في دليل الحسابات:</span>
+            <input type="text" name="account_number" value="{{ obj.account_number|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+        </div>
+
+        <!-- التوقيعات (إعداد واعتماد) -->
+        <div style="display: flex; justify-content: space-between; gap: 40px; margin-top: 12px;">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+                    <span style="font-weight: bold; width: 70px;">اعداد:</span>
+                    <input type="text" name="prep_name" value="{{ obj.prep_name|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+                <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+                    <span style="font-weight: bold; width: 70px;">الوظيفة:</span>
+                    <input type="text" name="prep_title" value="{{ obj.prep_title|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+                <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+                    <span style="font-weight: bold; width: 70px;">التوقيع:</span>
+                    <input type="text" name="prep_sign" value="{{ obj.prep_sign|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <span style="font-weight: bold; width: 70px;">التاريخ:</span>
+                    <input type="text" name="prep_date" value="{{ obj.prep_date|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+            </div>
+
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+                    <span style="font-weight: bold; width: 70px;">اعتماد:</span>
+                    <input type="text" name="appr_name" value="{{ obj.appr_name|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+                <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+                    <span style="font-weight: bold; width: 70px;">الوظيفة:</span>
+                    <input type="text" name="appr_title" value="{{ obj.appr_title|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+                <div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+                    <span style="font-weight: bold; width: 70px;">التوقيع:</span>
+                    <input type="text" name="appr_sign" value="{{ obj.appr_sign|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <span style="font-weight: bold; width: 70px;">التاريخ:</span>
+                    <input type="text" name="appr_date" value="{{ obj.appr_date|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit;">
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+<script>
+    // جعل خانات حالة الأصل تعمل كاختيار واحد (Radio-like behavior للـ checkboxes)
+    document.querySelectorAll('input[name="asset_status"]').forEach(chk => {
+        chk.addEventListener('change', function() {
+            if (this.checked) {
+                document.querySelectorAll('input[name="asset_status"]').forEach(other => {
+                    if (other !== this) other.checked = false;
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

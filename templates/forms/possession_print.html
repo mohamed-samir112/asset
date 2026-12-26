@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نموذج حيازة - {{ obj.serial_number }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            font-size: 11.5px;
+        }
+
+        /* إعدادات الورقة (A4) بحيث تملأ الطول بالكامل في صفحة واحدة */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            margin: 20px auto;
+            background: #fff;
+            padding: 9mm 14mm;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* الهيدر */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .header-table td {
+            vertical-align: middle;
+        }
+        .header-table img {
+            height: 85px;
+            width: auto;
+            object-fit: contain;
+        }
+        .title-center {
+            text-align: center;
+        }
+        .title-center h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .serial-number {
+            font-size: 17px;
+            font-weight: bold;
+            color: #c62828;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* العناوين */
+        .section-box {
+            background-color: #fff;
+            text-align: center;
+            font-weight: bold;
+            padding: 2px;
+            border: 1px solid #000;
+            font-size: 12.5px;
+        }
+
+        /* صفوف البيانات (النقاط المنقطة) */
+        .data-row {
+            display: flex;
+            align-items: flex-end;
+        }
+        .data-label {
+            font-weight: bold;
+            white-space: nowrap;
+            margin-left: 6px;
+        }
+        .data-line {
+            flex-grow: 1;
+            border-bottom: 1px dotted #000;
+            padding: 0 5px;
+            text-align: center;
+            min-height: 15px;
+        }
+
+        /* التوقيعات */
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 4px;
+        }
+        .sig-block {
+            width: 45%;
+        }
+        .sig-row {
+            display: flex;
+            margin-bottom: 5px;
+        }
+        .sig-row:last-child {
+            margin-bottom: 0;
+        }
+        .sig-label {
+            font-weight: bold;
+            width: 65px;
+        }
+        .sig-line {
+            flex-grow: 1;
+            border-bottom: 1px dotted #000;
+        }
+
+        /* إعدادات الطباعة */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                background: #fff;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            .page {
+                width: 210mm;
+                height: 295mm;
+                margin: 0;
+                padding: 8mm 13mm;
+                border: none;
+                box-shadow: none;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+            .no-print {
+                display: none !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" style="text-align: center; margin: 15px 0;">
+        <button onclick="window.print()" style="padding: 10px 30px; font-size: 18px; background: #1a237e; color: white; border: none; border-radius: 6px; cursor: pointer;">🖨️ طباعة / حفظ PDF</button>
+        <a href="{% url 'possession_list' %}" style="padding: 10px 30px; font-size: 18px; background: #ccc; color: #333; text-decoration: none; border-radius: 6px; margin-right: 10px;">رجوع</a>
+    </div>
+
+    <div class="page">
+        <!-- الهيدر -->
+        <table class="header-table">
+            <tr>
+                <td width="20%"></td>
+                <td width="60%" class="title-center">
+                    <h2>نموذج حيازة أصول ثابتة</h2>
+                    <div class="serial-number">{{ obj.serial_number }}</div>
+                </td>
+                <td width="20%" style="text-align: left;"><img src="{% static 'images/logo.png' %}" alt="Logo"></td>
+            </tr>
+        </table>
+
+        <!-- بيانات الأصل -->
+        <div class="section-box">بيانات الأصل</div>
+        <div class="data-row"><span class="data-label">وصف الأصل:</span><span class="data-line">{{ obj.asset_description }}</span></div>
+        <div class="data-row"><span class="data-label">الرقم المسلسل للأصل:</span><span class="data-line">{{ obj.asset_serial|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">اسم المورد:</span><span class="data-line">{{ obj.supplier_name|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">رقم فاتورة الشراء:</span><span class="data-line">{{ obj.invoice_number|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">تاريخ فاتورة الشراء:</span><span class="data-line">{{ obj.invoice_date|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">تكلفة الأصل (المبلغ بالأرقام):</span><span class="data-line">{{ obj.cost_numbers|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">المبلغ بالحروف:</span><span class="data-line">{{ obj.cost_words|default:"" }} جنيه مصري لا غير</span></div>
+
+        <!-- تفاصيل الحيازة -->
+        <div class="section-box">تفاصيل الحيازة</div>
+        <div class="data-row"><span class="data-label">الإدارة:</span><span class="data-line">{{ obj.department }}</span></div>
+        <div class="data-row"><span class="data-label">اسم المستخدم:</span><span class="data-line">{{ obj.user_name|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">وظيفة المستخدم:</span><span class="data-line">{{ obj.user_title|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">استلام المستخدم للأصل:</span><span class="data-line">{{ obj.asset_receipt_by_user|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">تاريخ الاستلام:</span><span class="data-line">{{ obj.receipt_date|default:"" }}</span></div>
+
+        <!-- خاص بالإدارة المالية -->
+        <div class="section-box">خاص بالإدارة المالية</div>
+        <div class="data-row"><span class="data-label">رقم نموذج طلب شراء الأصول الثابتة:</span><span class="data-line">{{ obj.purchase_request_no|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">الفئة المحاسبية للأصل الثابت:</span><span class="data-line">{{ obj.account_category|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">رقم حساب الأصل الثابت في دليل الحسابات:</span><span class="data-line">{{ obj.account_number|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">رقم الغرفة التي سيتم وضع الأصل بها:</span><span class="data-line">{{ obj.room_number|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">العمر الافتراضي للأصل:</span><span class="data-line">{{ obj.expected_life|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">تاريخ بدء الإهلاك المحاسبي:</span><span class="data-line">{{ obj.dep_start_date|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">رقم المورد في دفاتر الشركة:</span><span class="data-line">{{ obj.supplier_account_no|default:"" }}</span></div>
+        <div class="data-row"><span class="data-label">تاريخ استهلاك كامل الأصل:</span><span class="data-line">{{ obj.full_dep_date|default:"" }}</span></div>
+
+        <!-- التوقيعات -->
+        <div class="signatures">
+            <div class="sig-block">
+                <div class="sig-row"><span class="sig-label">إعداد:</span><span class="sig-line"></span></div>
+                <div class="sig-row"><span class="sig-label">الوظيفة:</span><span class="sig-line"></span></div>
+                <div class="sig-row"><span class="sig-label">التوقيع:</span><span class="sig-line"></span></div>
+                <div class="sig-row"><span class="sig-label">التاريخ:</span><span class="sig-line"></span></div>
+            </div>
+            <div class="sig-block">
+                <div class="sig-row"><span class="sig-label">اعتماد:</span><span class="sig-line"></span></div>
+                <div class="sig-row"><span class="sig-label">الوظيفة:</span><span class="sig-line"></span></div>
+                <div class="sig-row"><span class="sig-label">التوقيع:</span><span class="sig-line"></span></div>
+                <div class="sig-row"><span class="sig-label">التاريخ:</span><span class="sig-line"></span></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

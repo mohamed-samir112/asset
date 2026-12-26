@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}التفاصيل المالية - {{ branch.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 25px;">
+    <a href="/dashboard/" class="btn-back"> ← رجوع للداشبورد</a>
+    <h2 style="color: #1a237e; margin: 0;">📊 تفاصيل صافي القيمة الدفترية لفرع: {{ branch.name }}</h2>
+</div>
+
+<!-- كارت كبير بيجمع كل حاجة -->
+<div style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; max-width: 900px; margin: 0 auto;">
+    
+    <!-- هيدر الكارت الكبير (إجمالي القيمة) -->
+    <div style="background: #f8f9fb; padding: 30px; border-bottom: 2px solid #eee; text-align: center; border-top: 6px solid #c62828;">
+        <h3 style="color: #666; font-size: 16px; margin-bottom: 15px; font-weight: normal;">إجمالي صافي القيمة الدفترية للفرع (أصول + سيارات)</h3>
+        <div style="font-size: 38px; font-weight: bold; color: #c62828; display: flex; justify-content: center; align-items: baseline; gap: 10px;">
+            <span style="direction: ltr; unicode-bidi: embed;">{{ total_branch_value|floatformat:"0"|intcomma }}</span>
+            <span style="font-size: 20px; color: #666;">ج.م</span>
+        </div>
+    </div>
+
+    <!-- جسم الكارت (التفاصيل) -->
+    <div style="padding: 30px;">
+        
+        <h4 style="color: #1a237e; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee;">تفاصيل صافي القيمة للأصول:</h4>
+        
+        {% for item in main_assets_data %}
+        <!-- فئة أصل (بقت Dropdown) -->
+        <details style="margin-bottom: 15px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+            
+            <!-- هيدر فئة الأصل (اللي بيتضغط عليه) -->
+            <summary style="background: #e8eaf6; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; outline: none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <code style="background: #1a237e; color: white; padding: 4px 10px; border-radius: 4px; font-size: 14px;">{{ item.main_asset.code }}</code>
+                    <strong style="font-size: 16px; color: #1a237e;">{{ item.main_asset.name_ar }}</strong>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span style="font-size: 14px; font-weight: bold; color: #1a237e; display: flex; gap: 5px; align-items: baseline;">
+                        <span style="direction: ltr; unicode-bidi: embed;">{{ item.ma_total_value|floatformat:"0"|intcomma }}</span>
+                        <span>ج.م</span>
+                    </span>
+                    <span style="color: #1a237e; font-size: 12px;">▼</span>
+                </div>
+            </summary>
+
+            <!-- مجموعات الأصول تحت الفئة (اللي بتظهر وتختفي) -->
+            <div style="padding: 15px 20px; background: white; border-top: 1px solid #c5cae9;">
+                {% for cat_item in item.categories %}
+                
+                <details style="background: #fafafa; border-radius: 6px; margin-bottom: 8px; border-right: 3px solid #00897b; overflow: hidden;">
+                    
+                    <summary style="display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; cursor: pointer; list-style: none; outline: none;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <code style="background: white; border: 1px solid #ddd; padding: 2px 8px; font-size: 12px;">{{ cat_item.category.full_code }}</code>
+                            <span style="font-weight: bold; color: #333;">{{ cat_item.category.name_ar }}</span>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <span style="font-size: 12px; color: #1a237e; background: #e8eaf6; padding: 4px 10px; border-radius: 12px;">{{ cat_item.types_count }} أصل</span>
+                            <span style="font-weight: bold; color: #c62828; font-size: 14px; min-width: 80px; text-align: left; display: flex; gap: 5px; align-items: baseline; justify-content: flex-end;">
+                                <span style="direction: ltr; unicode-bidi: embed;">{{ cat_item.total_price|floatformat:"0"|intcomma }}</span>
+                                <span>ج.م</span>
+                            </span>
+                            <span style="color: #1a237e; font-size: 12px;">▼</span>
+                        </div>
+                    </summary>
+
+                    <div style="padding: 10px 15px; background: white; border-top: 1px solid #eee;">
+                        {% for t in cat_item.types_list %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #eee; font-size: 13px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <code style="background: #f5f5f5; color: #666; padding: 2px 6px; font-size: 11px;">{{ t.code }}</code>
+                                <span style="color: #444;">{{ t.name }}</span>
+                            </div>
+                            <span style="font-weight: bold; color: #c62828; display: flex; gap: 5px; align-items: baseline;">
+                                <span style="direction: ltr; unicode-bidi: embed;">{{ t.price|floatformat:"0"|intcomma }}</span>
+                                <span>ج.م</span>
+                            </span>
+                        </div>
+                        {% empty %}
+                        <div style="color: #999; font-size: 12px; text-align: center; padding: 10px;">لا توجد أنواع مسجلة.</div>
+                        {% endfor %}
+                    </div>
+                </details>
+                
+                {% endfor %}
+            </div>
+        </details>
+        {% empty %}
+        <p style="color: #999; text-align: center;">لا توجد أصول مسجلة في هذا الفرع.</p>
+        {% endfor %}
+
+        <!-- قسم السيارات -->
+        {% if vehicles_count > 0 %}
+        <h4 style="color: #00695c; margin-top: 30px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee;">وسائل النقل (السيارات):</h4>
+        
+        <details style="background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+            
+            <summary style="display: flex; justify-content: space-between; align-items: center; background: #e0f2f1; padding: 15px 20px; cursor: pointer; list-style: none; outline: none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">🚗</span>
+                    <strong style="font-size: 16px; color: #00695c;">إجمالي السيارات</strong>
+                    <span style="font-size: 12px; color: #1a237e; background: #fff; padding: 4px 10px; border-radius: 12px; font-weight: bold; margin-right: 10px;">{{ vehicles_count }} سيارة</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span style="font-size: 14px; font-weight: bold; color: #00695c; display: flex; gap: 5px; align-items: baseline;">
+                        <span style="direction: ltr; unicode-bidi: embed;">{{ vehicles_value|floatformat:"0"|intcomma }}</span>
+                        <span>ج.م</span>
+                    </span>
+                    <span style="color: #00695c; font-size: 12px;">▼</span>
+                </div>
+            </summary>
+
+            <div style="padding: 15px 20px; background: white; border-top: 1px solid #eee;">
+                {% for v in vehicles_list %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 13px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <code style="background: #e8eaf6; color: #1a237e; padding: 4px 8px; border-radius: 4px;">{{ v.code }}</code>
+                        <span style="font-weight: bold; color: #333;">{{ v.name }}</span>
+                        <span style="color: #777; font-size: 12px;">(لوحة: {{ v.plate|default:"-" }})</span>
+                    </div>
+                    <span style="font-weight: bold; color: #c62828; display: flex; gap: 5px; align-items: baseline;">
+                        <span style="direction: ltr; unicode-bidi: embed;">{{ v.price|floatformat:"0"|intcomma }}</span>
+                        <span>ج.م</span>
+                    </span>
+                </div>
+                {% empty %}
+                <div style="color: #999; font-size: 12px; text-align: center; padding: 10px;">لا توجد سيارات مسجلة.</div>
+                {% endfor %}
+            </div>
+
+        </details>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

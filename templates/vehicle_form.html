@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}{% if vehicle %}تعديل سيارة{% else %}إضافة سيارة{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/vehicles/" class="btn-back">← رجوع</a>
+    <h2>{% if vehicle %}تعديل السيارة: {{ vehicle.manual_code }}{% else %}إضافة سيارة جديدة{% endif %}</h2>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+    
+    <!-- 1. خط الأعمال -->
+    <div class="form-row">
+        <label>خط الأعمال *</label>
+        <select name="business_line" id="id_business_line" required>
+            <option value="">-- اختر خط الأعمال --</option>
+            {% for bl in business_lines %}
+            <option value="{{ bl.code }}" 
+                {% if form_data and form_data.business_line == bl.code %}selected
+                {% elif not form_data and vehicle and vehicle.business_line_id == bl.code %}selected{% endif %}>
+                {{ bl.code }} - {{ bl.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 2. الفرع -->
+    {% if selected_branch_obj %}
+        <input type="hidden" name="branch" value="{{ selected_branch_obj.code }}">
+        <div class="form-row">
+            <label>الفرع</label>
+            <input type="text" value="{{ selected_branch_obj.name }}" disabled>
+        </div>
+    {% else %}
+        <div class="form-row">
+            <label>الفرع *</label>
+            <select name="branch" id="id_branch" required>
+                <option value="">-- اختر الفرع --</option>
+                {% for b in branches %}
+                <option value="{{ b.code }}" 
+                    {% if form_data and form_data.branch == b.code %}selected
+                    {% elif not form_data and vehicle and vehicle.branch_id == b.code %}selected{% endif %}>
+                    {{ b.code }} - {{ b.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endif %}
+
+    <!-- 3. الموقع -->
+    <div class="form-row">
+        <label>الموقع *</label>
+        <select name="location" id="id_location" required>
+            <option value="">-- اختر الموقع --</option>
+            {% for l in locations %}
+            <option value="{{ l.code }}" 
+                {% if form_data and form_data.location == l.code %}selected
+                {% elif not form_data and vehicle and vehicle.location_id == l.code %}selected{% endif %}>
+                {{ l.code }} - {{ l.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 4. مجموعة القطاعات -->
+    <div class="form-row">
+        <label>مجموعة القطاعات *</label>
+        <select id="id_sector_group" required>
+            <option value="">-- اختر المجموعة --</option>
+            {% for sg in sector_groups %}
+            <option value="{{ sg.code }}" 
+                {% if form_data and form_data.sector_group == sg.code %}selected
+                {% elif not form_data and vehicle and vehicle.sector.group_id == sg.code %}selected{% endif %}>
+                {{ sg.code }} - {{ sg.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 5. القطاع -->
+    <div class="form-row">
+        <label>القطاع *</label>
+        <select name="sector" id="id_sector" required>
+            <option value="">-- اختر المجموعة أولاً --</option>
+            <!-- سيتم ملؤها بواسطة JS -->
+        </select>
+    </div>
+
+    <!-- بيانات السيارة -->
+    <h3 style="margin-top: 30px; border-bottom: 2px solid #eee; padding-bottom: 10px;">بيانات السيارة</h3>
+    
+    <!-- كود السيارة اليدوي -->
+    <div class="form-row">
+        <label>كود السيارة *</label>
+        <input type="text" name="manual_code" required placeholder="مثال: 125" 
+               value="{% if form_data %}{{ form_data.manual_code }}{% else %}{{ vehicle.manual_code|default:'' }}{% endif %}">
+    </div>
+
+    <!-- 6. نوع السيارة (الفئة) -->
+    <div class="form-row">
+        <label>نوع السيارة *</label>
+        <select name="category" required>
+            <option value="">-- اختر نوع السيارة --</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" 
+                {% if form_data and form_data.category == c.id|stringformat:"s" %}selected
+                {% elif not form_data and vehicle and vehicle.category_id == c.id %}selected{% endif %}>
+                {{ c.full_code }} - {{ c.name_ar }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 7. الحالة الفنية -->
+    <div class="form-row">
+        <label>الحالة الفنية *</label>
+        <select name="efficiency" required>
+            {% for val, label in efficiency_choices %}
+            <option value="{{ val }}" 
+                {% if form_data and form_data.efficiency == val %}selected
+                {% elif not form_data and vehicle and vehicle.efficiency == val %}selected
+                {% elif not form_data and not vehicle and val == 'working' %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 8. حالة الاستحواذ -->
+    <div class="form-row">
+        <label>حالة الاستحواذ *</label>
+        <select name="condition_type" required>
+            {% for val, label in condition_choices %}
+            <option value="{{ val }}" 
+                {% if form_data and form_data.condition_type == val %}selected
+                {% elif not form_data and vehicle and vehicle.condition_type == val %}selected
+                {% elif not form_data and not vehicle and val == 'new' %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 9. أرقام لوحات السيارات -->
+    <div class="form-row">
+        <label>أرقام لوحات السيارات *</label>
+        <input type="text" name="car_plate_number" required placeholder="مثال: د ف و 632" 
+               value="{% if form_data %}{{ form_data.car_plate_number }}{% else %}{{ vehicle.plate_number|default:'' }}{% endif %}">
+    </div>
+
+    <!-- 10. أرقام مواتير السيارات -->
+    <div class="form-row">
+        <label>أرقام مواتير السيارات *</label>
+        <input type="text" name="car_motor_number" required 
+               value="{% if form_data %}{{ form_data.car_motor_number }}{% else %}{{ vehicle.motor_number|default:'' }}{% endif %}">
+    </div>
+
+    <!-- 11. أرقام شاسيهات السيارات -->
+    <div class="form-row">
+        <label>أرقام شاسيهات السيارات *</label>
+        <input type="text" name="car_chassis_number" required 
+               value="{% if form_data %}{{ form_data.car_chassis_number }}{% else %}{{ vehicle.chassis_number|default:'' }}{% endif %}">
+    </div>
+
+    <!-- 12. موديل السيارات -->
+    <div class="form-row">
+        <label>موديل السيارات *</label>
+        <input type="text" name="car_model_year" required placeholder="مثال: 2022" 
+               value="{% if form_data %}{{ form_data.car_model_year }}{% else %}{{ vehicle.model_year|default:'' }}{% endif %}">
+    </div>
+    
+    <!-- السعر -->
+    <div class="form-row">
+        <label>السعر *</label>
+        <input type="number" step="0.01" name="price" required placeholder="مثال: 250000" 
+               value="{% if form_data %}{{ form_data.price }}{% else %}{{ vehicle.price|default:'' }}{% endif %}">
+    </div>
+
+    <!-- تاريخ الشراء -->
+    <div class="form-row">
+        <label>تاريخ الشراء *</label>
+        <input type="date" name="purchase_date" required 
+               value="{% if form_data %}{{ form_data.purchase_date }}{% else %}{{ vehicle.purchase_date|date:'Y-m-d' }}{% endif %}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+    </div>
+    
+    <!-- 13. التأمين -->
+    <div class="form-row">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <input type="checkbox" name="is_insured" style="width: auto; transform: scale(1.5);" 
+                {% if form_data and form_data.is_insured %}checked
+                {% elif not form_data and vehicle and vehicle.is_insured %}checked{% endif %}>
+             مؤمَّن عليه
+        </label>
+    </div>
+
+    <div class="form-row">
+        <label>رقم نموذج طلب شراء أصول ثابتة</label>
+        <input type="text" name="purchase_form_no" 
+               value="{% if form_data %}{{ form_data.purchase_form_no }}{% else %}{{ vehicle.purchase_form_no|default:'' }}{% endif %}" placeholder="مثال: 000001">
+    </div>
+
+    <div class="form-row">
+        <label>رقم نموذج حيازة أصول ثابتة</label>
+        <input type="text" name="possession_form_no" 
+               value="{% if form_data %}{{ form_data.possession_form_no }}{% else %}{{ vehicle.possession_form_no|default:'' }}{% endif %}" placeholder="مثال: 000001">
+    </div>
+
+    <div class="form-row">
+        <label>رقم نموذج نقل حيازة أصول ثابتة</label>
+        <input type="text" name="transfer_form_no" 
+               value="{% if form_data %}{{ form_data.transfer_form_no }}{% else %}{{ vehicle.transfer_form_no|default:'' }}{% endif %}" placeholder="مثال: 000001">
+    </div>
+
+    <div class="form-row">
+        <label>رقم نموذج إستبعاد أصول ثابتة</label>
+        <input type="text" name="disposal_form_no" 
+               value="{% if form_data %}{{ form_data.disposal_form_no }}{% else %}{{ vehicle.disposal_form_no|default:'' }}{% endif %}" placeholder="مثال: 000001">
+    </div>
+
+    <!-- 14. ملاحظات (اختياري) -->
+    <div class="form-row">
+        <label>ملاحظات</label>
+        <textarea name="notes" rows="3">{% if form_data %}{{ form_data.notes }}{% else %}{{ vehicle.notes|default:'' }}{% endif %}</textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ السيارة</button>
+        <a href="{% if vehicle %}/vehicles/{{ vehicle.id }}/{% else %}/vehicles/{% endif %}" class="btn">إلغاء</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const branchSelect = document.getElementById('id_branch');
+    const locationSelect = document.getElementById('id_location');
+    const sectorGroupSelect = document.getElementById('id_sector_group');
+    const sectorSelect = document.getElementById('id_sector');
+
+    // بنجيب القيم الحالية (سواء من الفورم لو فيه خطأ، أو من الداتابيز لو تعديل)
+    const currentLocation = "{% if form_data %}{{ form_data.location }}{% else %}{{ vehicle.location_id|default:'' }}{% endif %}";
+    const currentSector = "{% if form_data %}{{ form_data.sector }}{% else %}{{ vehicle.sector_id|default:'' }}{% endif %}";
+    const currentGroup = "{% if form_data %}{{ form_data.sector_group }}{% else %}{{ vehicle.sector.group_id|default:'' }}{% endif %}";
+
+    function loadLocations(branchCode, selectedCode) {
+        if (!branchCode || !locationSelect) return;
+        fetch(`/api/locations/?branch=${branchCode}`)
+            .then(r => r.json())
+            .then(data => {
+                locationSelect.innerHTML = '<option value="">-- اختر الموقع --</option>';
+                data.forEach(loc => {
+                    const opt = document.createElement('option');
+                    opt.value = loc.code;
+                    opt.textContent = loc.code + ' - ' + loc.name;
+                    if (loc.code === selectedCode) opt.selected = true;
+                    locationSelect.appendChild(opt);
+                });
+            });
+    }
+
+    function loadSectors(groupCode, selectedCode) {
+        if (!groupCode || !sectorSelect) return;
+        fetch(`/api/sectors/?group=${groupCode}`)
+            .then(r => r.json())
+            .then(data => {
+                sectorSelect.innerHTML = '<option value="">-- اختر القطاع --</option>';
+                data.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.code;
+                    opt.textContent = s.code + ' - ' + s.name;
+                    if (s.code === selectedCode) opt.selected = true;
+                    sectorSelect.appendChild(opt);
+                });
+            });
+    }
+
+    if (branchSelect) {
+        branchSelect.addEventListener('change', function() {
+            loadLocations(this.value, '');
+        });
+    }
+
+    if (sectorGroupSelect) {
+        sectorGroupSelect.addEventListener('change', function() {
+            loadSectors(this.value, '');
+        });
+    }
+
+    // تحميل البيانات المبدئية
+    // 1. المواقع
+    {% if not selected_branch_obj %}
+    if (branchSelect && branchSelect.value) {
+        loadLocations(branchSelect.value, currentLocation);
+    }
+    {% endif %}
+
+    // 2. القطاعات
+    if (sectorGroupSelect && sectorGroupSelect.value) {
+        sectorGroupSelect.value = currentGroup; // تأكيد القيمة
+        loadSectors(currentGroup, currentSector);
+    }
+});
+</script>
+{% endblock %}

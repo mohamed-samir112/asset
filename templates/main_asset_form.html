@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ma %}تعديل فئة أصول{% else %}إضافة مجمموعة أصول{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/main-assets/" class="btn-back">← رجوع</a>
+    <h2>{% if ma %}تعديل فئة أصول{% else %}إضافة مجمموعة أصول{% endif %}</h2>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+
+    {% if not ma %}
+    <div class="form-row">
+        <label>الكود *</label>
+        <input type="text" name="code" required maxlength="10"
+               placeholder="مثال: 008">
+    </div>
+    {% else %}
+    <div class="form-row">
+        <label>الكود:</label>
+        <code>{{ ma.code }}</code>
+    </div>
+    {% endif %}
+
+    <div class="form-row">
+        <label>الاسم بالعربي *</label>
+        <input type="text" name="name_ar" required
+               value="{{ ma.name_ar|default:'' }}">
+    </div>
+
+    <div class="form-row">
+        <label>الاسم بالإنجليزي</label>
+        <input type="text" name="name_en" value="{{ ma.name_en|default:'' }}">
+    </div>
+    <div class="form-row">
+        <label>عدد سنوات الإهلاك</label>
+        <input type="number" name="depreciation_years" min="0" value="{{ ma.depreciation_years|default:0 }}">
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ</button>
+        <a href="/main-assets/" class="btn">إلغاء</a>
+    </div>
+</form>
+{% endblock %}

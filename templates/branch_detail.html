@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ branch.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/branches/" class="btn-back">← رجوع للفروع</a>
+    <h2>{{ branch.name }}</h2>
+</div>
+
+<!-- أزرار الإضافة -->
+<div class="toolbar">
+    <div class="actions">
+        <a href="/category-type/new/?branch={{ branch.code }}" class="btn btn-primary">
+            + إضافة نوع أصل
+        </a>
+    </div>
+</div>
+
+<!-- الفلاتر -->
+<form method="get" class="filter-form">
+    <input type="text" name="q" placeholder="ابحث بالاسم أو الكود..."
+           value="{{ search_query }}" class="filter-input">
+
+    <select name="category">
+        <option value="">كل مجموعات الأصول</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if category_filter|add:"0" == c.id %}selected{% endif %}>
+            {{ c.full_code }} - {{ c.name_ar }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <select name="efficiency">
+        <option value="">كل الحالات</option>
+        {% for val, label in efficiency_choices %}
+        <option value="{{ val }}" {% if efficiency_filter == val %}selected{% endif %}>
+            {{ label }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary">فلتر</button>
+    <a href="/branches/" class="btn">إلغاء</a>
+</form>
+
+<!-- قائمة أنواع الأصول -->
+{% if types %}
+<div class="cards-grid">
+    {% for t in types %}
+    <div class="asset-card">
+        <div class="card-header">
+            <code class="card-code">{{ t.full_code }}</code>
+            <span class="badge badge-{{ t.efficiency }}">
+                {{ t.get_efficiency_display }}
+            </span>
+        </div>
+
+        <h3 class="card-title">{{ t.name_ar }}</h3>
+
+        <div class="card-details">
+            <div><strong>فئة الأصل :</strong> {{ t.category.main_asset.name_ar }}</div>
+            <div><strong>مجموعة الأصل:</strong> {{ t.category.name_ar }}</div>
+            <div><strong>الموقع:</strong> {{ t.location.name }}</div>
+            <div><strong>الطابق:</strong> {{ t.floor.name }}</div>
+            <div><strong>القطاع:</strong> {{ t.sector.name }}</div>
+            <div><strong>حالة الاستحواذ:</strong> {{ t.get_condition_type_display }}</div>
+            <div><strong>السعر:</strong> {{ t.price|default:"-" }}</div>
+            <div><strong>تاريخ الشراء:</strong> {{ t.purchase_date|date:"d-M-Y"|default:"-" }}</div>
+        </div>
+
+        <div class="card-actions">
+            <!-- رجعنا زرار العرض هنا -->
+            <a href="/category-type/{{ t.id }}/" class="btn btn-sm btn-primary">عرض</a>
+            {% comment %} <a href="/category-type/{{ t.id }}/edit/" class="btn btn-sm btn-secondary">تعديل</a> {% endcomment %}
+            <a href="/category-type/{{ t.id }}/delete/?next=/branch/{{ branch.code }}/" class="btn btn-sm btn-danger">حذف</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <p>لا توجد أنواع أصول في هذا الفرع بعد.</p>
+</div>
+{% endif %}
+{% endblock %}

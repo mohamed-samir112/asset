@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}تقرير الإهلاك{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/reports/" class="btn-back">← رجوع للتقارير</a>
+    <h2>📉 تقرير الإهلاك وصافي القيمة الدفترية</h2>
+</div>
+
+<!-- الفلاتر -->
+<form method="get" class="filter-form" style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">من تاريخ:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">إلى تاريخ:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">الفرع:</label>
+        <select name="branch" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">كل الفروع</option>
+            {% for b in branches %}
+            <option value="{{ b.code }}" {% if branch_filter == b.code %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">فئة الأصل:</label>
+        <select name="main_asset" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">كل الفئات</option>
+            {% for ma in main_assets %}
+            <option value="{{ ma.code }}" {% if main_asset_filter == ma.code %}selected{% endif %}>{{ ma.name_ar }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary" style="padding: 9px 20px;">عرض التقرير</button>
+    
+    <a href="/reports/export/depreciation/?start_date={{ start_date }}&end_date={{ end_date }}&branch={{ branch_filter }}&main_asset={{ main_asset_filter }}" 
+       class="btn" style="background: #00897b; color: white; padding: 9px 20px; text-decoration: none; border-radius: 4px;">
+        📊 تصدير إكسيل
+    </a>
+</form>
+
+<!-- الجدول -->
+{% if page_obj %}
+<div class="table-responsive" style="background: white; border-radius: 8px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+    <table class="data-table" style="font-size: 13px; width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f5f5f5;">
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الباركود</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">فئة الأصل</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">اسم نوع الأصل</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">تاريخ الشراء</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">القيمة عند الشراء</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">قسط الإهلاك الشهري</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">مجمع الإهلاك</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">صافي القيمة</th>
+                <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right;">الضمان</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in page_obj %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 8px;"><code style="font-size: 11px; background: #f0f0f0; padding: 2px 5px; border-radius: 3px;">{{ a.full_code }}</code></td>
+                <td style="padding: 8px;">{{ a.category.main_asset.name_ar }}</td>
+                <td style="padding: 8px;">{{ a.name_ar }}</td>
+                <td style="padding: 8px; white-space: nowrap;">{{ a.purchase_date|date:"d-M-Y"|default:"-" }}</td>
+                <td style="padding: 8px;">{{ a.price|floatformat:"2"|intcomma }}</td>
+                <td style="padding: 8px;">{{ a.calc_monthly_dep|floatformat:"2"|intcomma }}</td>
+                <td style="padding: 8px; color: #c62828;">{{ a.calc_accumulated_dep|floatformat:"2"|intcomma }}</td>
+                <td style="padding: 8px; color: #2e7d32; font-weight: bold;">
+                    {% if a.calc_book_value <= 0 %}
+                        مستهلكة دفترياً
+                    {% else %}
+                        {{ a.calc_book_value|floatformat:"2"|intcomma }}
+                    {% endif %}
+                </td>
+                <td style="padding: 8px; white-space: nowrap;">
+                    {% if a.warranty_years > 0 %}
+                        {% if a.is_under_warranty %}
+                            <span style="color: #2e7d32; font-weight: bold;">في الضمان</span><br>
+                            <small style="color: #666;">حتى {{ a.warranty_end_date|date:"d-M-Y" }}</small>
+                        {% else %}
+                            <span style="color: #c62828;">خارج الضمان</span>
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- الترقيم -->
+<div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px;">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&start_date={{ start_date }}&end_date={{ end_date }}&branch={{ branch_filter }}&main_asset={{ main_asset_filter }}" class="btn" style="background: white; border: 1px solid #ddd;">السابقة</a>
+    {% endif %}
+    <span style="font-weight: bold; color: #1a237e;">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&start_date={{ start_date }}&end_date={{ end_date }}&branch={{ branch_filter }}&main_asset={{ main_asset_filter }}" class="btn" style="background: white; border: 1px solid #ddd;">التالية</a>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
+    <p>لا توجد أصول مسجلة في هذه الفترة.</p>
+</div>
+{% endif %}
+
+{% endblock %}

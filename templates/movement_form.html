@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة حركة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/category-type/{{ ct.id }}/" class="btn-back">← رجوع لنوع الأصل</a>
+    <h2>إضافة حركة: {{ ct.name_ar }}</h2>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+
+    <!-- بيانات المكان الحالي (من) -->
+    <div class="detail-grid" style="margin-bottom: 25px; padding: 15px; border-radius: 8px;">
+        <h4 style="grid-column: 1 / -1; color: #1a237e; margin-bottom: 10px;">البيانات الحالية (من):</h4>
+        <div class="detail-item"><label>الفرع:</label> <strong>{{ ct.branch.name }}</strong></div>
+        <div class="detail-item"><label>الموقع:</label> <strong>{{ ct.location.name }}</strong></div>
+        <div class="detail-item"><label>مجموعة القطاعات:</label> <strong>{{ ct.sector.group.name }}</strong></div>
+        <div class="detail-item"><label>القطاع:</label> <strong>{{ ct.sector.name }}</strong></div>
+        <div class="detail-item"><label>الطابق:</label> <strong>{{ ct.floor.name|default:"-" }}</strong></div>
+        <div class="detail-item"><label>رقم الغرفة:</label> <strong>{{ ct.room_number|default:"-" }}</strong></div>
+        <div class="detail-item"><label>من حيازة:</label> <strong>{{ ct.possession_form_no|default:"-" }}</strong></div>
+    </div>
+
+    <div class="form-row">
+        <label>نوع الحركة *</label>
+        <select name="movement_type" id="id_movement_type" required>
+            <option value="">-- اختر نوع الحركة --</option>
+            
+            {% if ct.efficiency == 'under_repair' %}
+                <!-- لو في الصيانة، مسموح له يستلم بس، مينفعش يدخل صيانة تاني -->
+                <option value="return_maintenance">استلام من الصيانة</option>
+                <option value="dispose">استبعاد</option>
+            {% else %}
+                <!-- لو مش في الصيانة، مسموح له ينقل أو يدخل صيانة، مينفعش يستلم -->
+                <option value="transfer_branch">نقل من فرع لفرع</option>
+                <option value="transfer_location">نقل من موقع لموقع (داخل نفس الفرع)</option>
+                <option value="maintenance">إدخال للصيانة</option>
+                <option value="dispose">استبعاد</option>
+            {% endif %}
+        </select>
+    </div>
+
+    <!-- حقول الوجهة (إلى) -->
+    <div id="destination_fields" style="display: none; background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px dashed #ccc;">
+        <h4 style="margin-bottom: 15px; color: #1a237e; font-size: 15px;">بيانات الوجهة (إلى):</h4>
+        
+        <div class="form-row" id="row_to_branch" style="display: none;">
+            <label>إلى فرع *</label>
+            <select name="to_branch" id="id_to_branch">
+                <option value="">-- اختر الفرع --</option>
+                {% for b in branches %}
+                    {% if b.code != ct.branch_id %}<option value="{{ b.code }}">{{ b.name }}</option>{% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row" id="row_to_location" style="display: none;">
+            <label>إلى موقع *</label>
+            <select name="to_location" id="id_to_location">
+                <option value="">-- اختر الموقع --</option>
+                {% for loc in current_locations %}
+                    {% if loc.code != ct.location_id %}<option value="{{ loc.code }}">{{ loc.name }}</option>{% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row" id="row_to_sector_group" style="display: none;">
+            <label>إلى مجموعة قطاعات *</label>
+            <select id="id_to_sector_group">
+                <option value="">-- اختر المجموعة --</option>
+                {% for sg in sector_groups %}<option value="{{ sg.code }}">{{ sg.name }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row" id="row_to_sector" style="display: none;">
+            <label>إلى قطاع *</label>
+            <select name="to_sector" id="id_to_sector">
+                <option value="">-- اختر القطاع --</option>
+            </select>
+        </div>
+
+        <div class="form-row" id="row_to_floor" style="display: none;">
+            <label>إلى طابق *</label>
+            <select name="to_floor" id="id_to_floor">
+                <option value="">-- اختر الطابق --</option>
+                {% for f in floors %}<option value="{{ f.code }}">{{ f.name }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row" id="row_to_room" style="display: none;">
+            <label>إلى غرفة</label>
+            <input type="text" name="to_room" id="id_to_room" placeholder="رقم الغرفة">
+        </div>
+
+        <div class="form-row" id="row_to_possession" style="display: none;">
+            <label>إلى حيازة</label>
+            <input type="text" name="to_possession" id="id_to_possession" placeholder="رقم نموذج الحيازة">
+        </div>
+    </div>
+
+    <!-- حقل حالة الأصل (بيظهر بس في استلام من الصيانة) -->
+    <div class="form-row" id="row_efficiency_after" style="display: none; background: #fff3e0; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ffcc80;">
+        <label>الحالة الفنية بعد الصيانة *</label>
+        <select name="efficiency_after" id="id_efficiency_after">
+            <option value="">-- اختر الحالة --</option>
+            {% for val, label in efficiency_choices %}
+{% if val == 'working' or val == 'working_50' or val == 'not_working_after_repair' or val == 'damaged' %}                <option value="{{ val }}">{{ label }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label>ملاحظات</label>
+        <textarea name="notes" rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ الحركة</button>
+        <a href="/category-type/{{ ct.id }}/" class="btn">إلغاء</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const movementSelect = document.getElementById('id_movement_type');
+    const destFields = document.getElementById('destination_fields');
+    
+    const rowToBranch = document.getElementById('row_to_branch');
+    const rowToLocation = document.getElementById('row_to_location');
+    const rowToSectorGroup = document.getElementById('row_to_sector_group');
+    const rowToSector = document.getElementById('row_to_sector');
+    const rowToFloor = document.getElementById('row_to_floor');
+    const rowToRoom = document.getElementById('row_to_room');
+    const rowToPossession = document.getElementById('row_to_possession');
+    
+    const rowEfficiencyAfter = document.getElementById('row_efficiency_after');
+    const efficiencyAfterSelect = document.getElementById('id_efficiency_after');
+
+    function toggleFields() {
+        const val = movementSelect.value;
+
+        // إخفاء كل الحقول
+        destFields.style.display = 'none';
+        rowToBranch.style.display = 'none';
+        rowToLocation.style.display = 'none';
+        rowToSectorGroup.style.display = 'none';
+        rowToSector.style.display = 'none';
+        rowToFloor.style.display = 'none';
+        rowToRoom.style.display = 'none';
+        rowToPossession.style.display = 'none';
+        rowEfficiencyAfter.style.display = 'none';
+        
+        if (efficiencyAfterSelect) efficiencyAfterSelect.required = false;
+
+        // إظهار الحقول بناءً على نوع الحركة
+        if (val === 'transfer_branch' || val === 'transfer_location') {
+            destFields.style.display = 'block';
+            
+            if (val === 'transfer_branch') {
+                rowToBranch.style.display = 'block';
+            }
+            
+            rowToLocation.style.display = 'block';
+            rowToSectorGroup.style.display = 'block';
+            rowToSector.style.display = 'block';
+            rowToFloor.style.display = 'block';
+            rowToRoom.style.display = 'block';
+            rowToPossession.style.display = 'block';
+        } 
+        else if (val === 'return_maintenance') {
+            // لو اختار استلام من الصيانة، نظهر الحقل ونخليه إجباري
+            rowEfficiencyAfter.style.display = 'block';
+            if (efficiencyAfterSelect) efficiencyAfterSelect.required = true;
+        }
+    }
+
+    toggleFields();
+    if (movementSelect) {
+        movementSelect.addEventListener('change', toggleFields);
+    }
+
+    // 1. كود جلب المواقع بناءً على الفرع
+    const toBranchSelect = document.getElementById('id_to_branch');
+    const toLocationSelect = document.getElementById('id_to_location');
+
+    if (toBranchSelect && toLocationSelect) {
+        toBranchSelect.addEventListener('change', function() {
+            const branchCode = this.value;
+            if (!branchCode) {
+                toLocationSelect.innerHTML = '<option value="">-- اختر الموقع --</option>';
+                return;
+            }
+            
+            fetch(`/api/locations/?branch=${branchCode}`)
+                .then(r => r.json())
+                .then(data => {
+                    toLocationSelect.innerHTML = '<option value="">-- اختر الموقع --</option>';
+                    data.forEach(loc => {
+                        const opt = document.createElement('option');
+                        opt.value = loc.code;
+                        opt.textContent = loc.name;
+                        toLocationSelect.appendChild(opt);
+                    });
+                });
+        });
+    }
+
+    // 2. كود جلب القطاعات بناءً على المجموعة
+    const toSectorGroupSelect = document.getElementById('id_to_sector_group');
+    const toSectorSelect = document.getElementById('id_to_sector');
+
+    if (toSectorGroupSelect) {
+        toSectorGroupSelect.addEventListener('change', function() {
+            const groupCode = this.value;
+            if (!groupCode) {
+                toSectorSelect.innerHTML = '<option value="">-- اختر القطاع --</option>';
+                return;
+            }
+            
+            fetch(`/api/sectors/?group=${groupCode}`)
+                .then(r => r.json())
+                .then(data => {
+                    toSectorSelect.innerHTML = '<option value="">-- اختر القطاع --</option>';
+                    data.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.code;
+                        opt.textContent = s.name;
+                        toSectorSelect.appendChild(opt);
+                    });
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

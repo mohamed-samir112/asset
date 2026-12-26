@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}إدارة وسائل النقل{% endblock %}
+
+{% block content %}
+<!-- أزرار الفروع الأفقية -->
+<div class="branch-filters">
+    <a href="/vehicles/" class="branch-btn {% if not branch_filter %}active{% endif %}">الكل</a>
+    {% for b in branches %}
+    <a href="/vehicles/?branch={{ b.code }}" class="branch-btn {% if branch_filter == b.code %}active{% endif %}">{{ b.name }}</a>
+    {% endfor %}
+</div>
+
+<!-- عنوان + أزرار الإضافة والتصدير -->
+<div class="page-header">
+    <h2>إدارة السيارات</h2>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        
+        <!-- زرار تصدير الإكسيل (بياخد كل الفلاتر) -->
+        <a href="/export/vehicles/?branch={{ branch_filter|default:'' }}&efficiency={{ efficiency_filter|default:'' }}&insured={{ insured_filter|default:'' }}&q={{ search_query|default:'' }}" 
+           class="btn btn-secondary" style="background: #00897b; color: white; text-decoration: none; padding: 8px 16px; border-radius: 4px;">
+            📊 تصدير إكسيل
+        </a>
+
+        <!-- زرار إضافة سيارة (مع القائمة المنسدلة) -->
+        <div class="dropdown" style="position: relative; display: inline-block;">
+            <button id="addVehicleBtn" class="btn btn-primary" style="display: flex; align-items: center; gap: 5px;">
+                + إضافة سيارة
+                <span style="font-size: 10px;">▼</span>
+            </button>
+            <div id="addVehicleDropdown" class="dropdown-content" style="display: none; position: absolute; background-color: white; min-width: 180px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1000; border-radius: 4px; overflow: hidden; margin-top: 5px; right: 0;">
+                <a href="/vehicles/new/{% if branch_filter %}?branch={{ branch_filter }}{% endif %}" style="color: #333; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #eee; font-size: 14px;">✍️ إضافة سيارة</a>
+                <a href="/import/vehicle/" style="color: #333; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px;">📊 استيراد من إكسيل</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- الفلاتر (الفلترة اللحظية) -->
+<form method="get" class="filter-form" id="filterForm">
+    {% if branch_filter %}<input type="hidden" name="branch" value="{{ branch_filter }}">{% endif %}
+    
+    <!-- فلتر البحث -->
+    <input type="text" name="q" id="searchInput" placeholder="ابحث (باركود، كود، لوحة، شاسيه...)" value="{{ search_query }}" class="filter-input" style="flex: 1;">
+    
+    <!-- فلتر التأمين -->
+    <select name="insured" id="insuredFilter">
+        <option value="">كل السيارات</option>
+        <option value="yes" {% if insured_filter == 'yes' %}selected{% endif %}> مؤمَّن عليه</option>
+        <option value="no" {% if insured_filter == 'no' %}selected{% endif %}> غير مؤمَّن عليه</option>
+    </select>
+
+    <!-- فلتر الحالة -->
+    <select name="efficiency" id="efficiencyFilter">
+        <option value="">كل الحالات</option>
+        {% for val, label in efficiency_choices %}
+        <option value="{{ val }}" {% if efficiency_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- زرار إلغاء الفلتر -->
+    {% if branch_filter or search_query or insured_filter or efficiency_filter %}
+    <a href="/vehicles/{% if branch_filter %}?branch={{ branch_filter }}{% endif %}" class="btn" style="background: #e0e0e0; color: #333; padding: 8px 20px;">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+<!-- الجدول -->
+{% if page_obj %}
+<div class="table-responsive">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>الباركود</th>
+                <th>كود السيارة</th>
+                <th>الفرع</th>
+                <th>اسم السيارة</th>
+                <th>رقم اللوحة</th>
+                <th>رقم الشاسيه</th>
+                <th>السعر</th>
+                <th>التأمين</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in page_obj %}
+            <tr>
+                <td><code style="font-size: 12px; font-weight: bold;">{{ v.barcode }}</code></td>
+                <td><strong>{{ v.manual_code }}</strong></td>
+                <td>{{ v.branch.name }}</td>
+                <td>{{ v.name }}</td>
+                <td>{{ v.plate_number|default:"-" }}</td>
+                <td>{{ v.chassis_number|default:"-" }}</td>
+                <td>{{ v.price|default:"-"|floatformat:"0"|intcomma }}</td>
+                <td>
+                    {% if v.is_insured %}<span class="badge badge-working">مؤمَّن عليه</span>
+                    {% else %}<span class="badge badge-damaged">غير مؤمَّن عليه </span>{% endif %}
+                </td>
+                <td><span class="badge badge-{{ v.efficiency }}">{{ v.get_efficiency_display }}</span></td>
+                <td>
+                    <a href="/vehicles/{{ v.id }}/" class="btn btn-sm btn-primary">عرض</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- أزرار التنقل بين الصفحات (Pagination) -->
+<div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; margin-bottom: 30px;">
+    
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if insured_filter %}&insured={{ insured_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">الأولى</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if insured_filter %}&insured={{ insured_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">السابقة</a>
+    {% endif %}
+
+    <span style="font-weight: bold; color: #1a237e; padding: 0 15px;">
+        صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if insured_filter %}&insured={{ insured_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">التالية</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if insured_filter %}&insured={{ insured_filter }}{% endif %}{% if efficiency_filter %}&efficiency={{ efficiency_filter }}{% endif %}" class="btn" style="background: white; border: 1px solid #ddd;">الأخيرة</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty"><p>لا توجد سيارات مسجلة تطابق هذا الفلتر.</p></div>
+{% endif %}
+
+<!-- السكريبتات -->
+<script>
+// كود فتح وقفل القائمة المنسدلة
+document.addEventListener("DOMContentLoaded", function() {
+    const dropdownBtn = document.getElementById('addVehicleBtn');
+    const dropdownContent = document.getElementById('addVehicleDropdown');
+    
+    if (dropdownBtn && dropdownContent) {
+        dropdownBtn.addEventListener('click', function(e) {
+            e.preventDefault(); 
+            e.stopPropagation(); // منع انتشار الحدث عشان القائمة متقفلش فوراً
+            
+            if (dropdownContent.style.display === 'block') {
+                dropdownContent.style.display = 'none';
+            } else {
+                dropdownContent.style.display = 'block';
+            }
+        });
+        
+        // قفل القائمة لو المستخدم دوس في أي مكان تاني
+        document.addEventListener('click', function(e) {
+            if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
+                dropdownContent.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+
+<script>
+    // 2. كود الفلترة اللحظية
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const searchInput = document.getElementById('searchInput');
+        const insuredFilter = document.getElementById('insuredFilter');
+        const efficiencyFilter = document.getElementById('efficiencyFilter');
+        
+        let typingTimer;
+        const doneTypingInterval = 800; // هيبحث لوحده بعد ما تسكت 0.8 ثانية
+
+        function submitForm() {
+            filterForm.submit();
+        }
+
+        // 1. البحث اللحظي في خانة النص
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(submitForm, doneTypingInterval);
+            });
+        }
+
+        // 2. البحث بمجرد اختيار من القوائم المنسدلة
+        if (insuredFilter) {
+            insuredFilter.addEventListener('change', submitForm);
+        }
+        
+        if (efficiencyFilter) {
+            efficiencyFilter.addEventListener('change', submitForm);
+        }
+    });
+</script>
+
+{% endblock %}

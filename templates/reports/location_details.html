@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}تفاصيل الموقع{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/reports/" class="btn-back">← رجوع للتقارير</a>
+    <h2>🏢 فئات ومجموعات وأنواع الأصول في موقع محدد</h2>
+</div>
+
+<!-- الفلاتر -->
+<form method="get" class="filter-form" style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">الفرع *:</label>
+        <select name="branch" id="id_branch" required style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">-- اختر الفرع --</option>
+            {% for b in branches %}
+            <option value="{{ b.code }}" {% if branch_filter == b.code %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">الموقع *:</label>
+        <select name="location" id="id_location" required style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px;">
+            <option value="">-- اختر الموقع --</option>
+            {% for loc in locations %}
+            <option value="{{ loc.code }}" {% if location_filter == loc.code %}selected{% endif %}>{{ loc.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">من تاريخ:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <div>
+        <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">إلى تاريخ:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    <button type="submit" class="btn btn-primary" style="padding: 9px 20px;">عرض التقرير</button>
+    
+    <a href="/reports/export/location-details/?start_date={{ start_date }}&end_date={{ end_date }}&branch={{ branch_filter }}&location={{ location_filter }}" 
+       class="btn" style="background: #00897b; color: white; padding: 9px 20px; text-decoration: none; border-radius: 4px;">
+        📊 تصدير إكسيل
+    </a>
+</form>
+
+<!-- النتيجة -->
+{% if branch_filter and location_filter %}
+    {% if grouped_assets %}
+        {% for cat_name, assets in grouped_assets.items %}
+        <div style="background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden;">
+            <div style="background: #e8eaf6; padding: 15px 20px; border-bottom: 1px solid #c5cae9;">
+                <h3 style="margin: 0; color: #1a237e; font-size: 16px;">{{ cat_name }}</h3>
+            </div>
+            <table class="data-table" style="font-size: 13px; width: 100%; border-collapse: collapse; margin: 0;">
+                <thead>
+                    <tr style="background: #fafafa;">
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">الباركود</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">اسم نوع الأصل</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">الطابق</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">الغرفة</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">القيمة عند الشراء</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">مجمع الإهلاك</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">صافي القيمة</th>
+                        <th style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assets %}
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                        <td style="padding: 8px;"><code style="font-size: 11px;">{{ a.full_code }}</code></td>
+                        <td style="padding: 8px;">{{ a.name_ar }}</td>
+                        <td style="padding: 8px;">{{ a.floor.name|default:"-" }}</td>
+                        <td style="padding: 8px;">{{ a.room_number|default:"-" }}</td>
+                        <td style="padding: 8px;">{{ a.price|floatformat:"2"|intcomma }}</td>
+                        <td style="padding: 8px; color: #c62828;">{{ a.calc_accumulated_dep|floatformat:"2"|intcomma }}</td>
+                        <td style="padding: 8px; color: #2e7d32; font-weight: bold;">
+                            {% if a.calc_book_value <= 0 %}مستهلكة{% else %}{{ a.calc_book_value|floatformat:"2"|intcomma }}{% endif %}
+                        </td>
+                        <td style="padding: 8px;"><span class="badge badge-{{ a.efficiency }}">{{ a.get_efficiency_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
+            <p>لا توجد أصول مسجلة في هذا الموقع في هذه الفترة.</p>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="empty" style="text-align: center; padding: 50px; background: white; border-radius: 8px;">
+        <p>يرجى اختيار الفرع والموقع أولاً لعرض التقرير.</p>
+    </div>
+{% endif %}
+
+<!-- السكريبت عشان لما نختار فرع، المواقع تظهر -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const branchSelect = document.getElementById('id_branch');
+    const locationSelect = document.getElementById('id_location');
+
+    if (branchSelect) {
+        branchSelect.addEventListener('change', function() {
+            const branchCode = this.value;
+            if (!branchCode) {
+                locationSelect.innerHTML = '<option value="">-- اختر الموقع --</option>';
+                return;
+            }
+            fetch(`/api/locations/?branch=${branchCode}`)
+                .then(r => r.json())
+                .then(data => {
+                    locationSelect.innerHTML = '<option value="">-- اختر الموقع --</option>';
+                    data.forEach(loc => {
+                        const opt = document.createElement('option');
+                        opt.value = loc.code;
+                        opt.textContent = loc.name;
+                        locationSelect.appendChild(opt);
+                    });
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

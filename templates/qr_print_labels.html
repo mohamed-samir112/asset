@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>طباعة ملصقات QR Code للأصول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 15px;
+            background: #faf7f0;
+        }
+        .toolbar {
+            background: #ddac50;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            flex: 1;
+        }
+        .filter-controls select {
+            padding: 7px 10px;
+            border: 1.5px solid #1a1a1a;
+            background: #fff;
+            color: #1a1a1a;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn-print {
+            background: #1a1a1a;
+            color: #ffcc80;
+            border: 1.5px solid #1a1a1a;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-print:hover {
+            background: #000000;
+        }
+        .btn-filter {
+            background: #1a1a1a;
+            color: #fff;
+            border: 1.5px solid #1a1a1a;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-back {
+            background: #fff9ec;
+            color: #1a1a1a;
+            border: 1.5px solid #1a1a1a;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .summary-bar {
+            margin-bottom: 14px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #1a1a1a;
+            background: #fff9ec;
+            border-right: 4px solid #d0a050;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        .labels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .qr-label {
+            background: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .qr-label-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .qr-asset-name {
+            font-weight: 700;
+            font-size: 13px;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+        .qr-meta {
+            font-size: 11px;
+            color: #222;
+            line-height: 1.5;
+        }
+        .qr-meta strong {
+            color: #8c6218;
+        }
+        .qr-img-box {
+            width: 78px;
+            height: 78px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #d0a050;
+            background: #fff9ec;
+            border-radius: 4px;
+            padding: 2px;
+        }
+        .qr-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .labels-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            .qr-label {
+                border: none;
+                padding: 6px 8px;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar no-print">
+        <form method="get" class="filter-controls">
+            <select name="branch">
+                <option value="">كل الفروع</option>
+                {% for b in branches %}
+                <option value="{{ b.code }}" {% if selected_branch == b.code %}selected{% endif %}>
+                    {{ b.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="category">
+                <option value="">كل مجموعات الأصول</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if category_filter|add:"0" == c.id %}selected{% endif %}>
+                    {{ c.full_code }} - {{ c.name_ar }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-filter">تصفية</button>
+            <a href="{% url 'qr_print_labels' %}" class="btn-back">الكل</a>
+        </form>
+
+        <div class="action-btns">
+            <button type="button" onclick="window.print()" class="btn-print">🖨️ طباعة الملصقات</button>
+            <a href="{% url 'home' %}{% if selected_branch %}?branch={{ selected_branch }}{% endif %}" class="btn-back">رجوع</a>
+        </div>
+    </div>
+
+    <div class="summary-bar no-print">
+        إجمالي الملصقات الجاهزة للطباعة: {{ assets|length }}
+    </div>
+
+    {% if assets %}
+    <div class="labels-grid">
+        {% for t in assets %}
+        <div class="qr-label">
+            <div class="qr-label-info">
+                <div class="qr-asset-name">{{ t.name_ar }}</div>
+                <div class="qr-meta">
+                    <div><strong>الفرع:</strong> {{ t.branch.name }}</div>
+                    <div><strong>المجموعة:</strong> {{ t.category.name_ar }}</div>
+                    <div><strong>الدور:</strong> {{ t.floor.name|default:"-" }}{% if t.room_number %} | <strong>غرفة:</strong> {{ t.room_number }}{% endif %}</div>
+                </div>
+            </div>
+            <div class="qr-img-box">
+                {% if t.qr_code %}
+                <img src="{{ t.qr_code }}" alt="QR {{ t.name_ar }}">
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="background:#fff; padding:30px; text-align:center; border-radius:8px; border:1.5px solid #d0a050;">
+        لا توجد أصول مطابقة للتصفية الحالية.
+    </div>
+    {% endif %}
+
+</body>
+</html>

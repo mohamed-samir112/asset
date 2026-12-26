@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ ct.name_ar }}{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+    <a href="/branch/{{ ct.branch.code }}/" class="btn-back" style="margin-left: auto;">← رجوع للفرع</a>
+    <h2 style="margin: 0;">{{ ct.name_ar }}</h2>
+    
+    <div style="display: flex; gap: 10px;">
+        <!-- زرار إضافة حركة -->
+        <a href="/category-type/{{ ct.id }}/movement/add/" class="btn" style="background: #ddac50; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            + إضافة حركة
+        </a>
+        
+        <!-- زرار التعديل (اللي رجعناه) -->
+        <!-- زرار التعديل -->
+{% if perms.assets.change_categorytype %}
+    <a href="/category-type/{{ ct.id }}/edit/" class="btn" style="background: #fb8c00; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+        ✏️ تعديل
+    </a>
+{% endif %}
+
+<!-- زرار الحذف -->
+{% if perms.assets.delete_categorytype %}
+    <a href="/category-type/{{ ct.id }}/delete/" class="btn btn-danger" style="background: #c62828; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+        🗑️ حذف
+    </a>
+{% endif %}
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-item">
+        <label>الكود الكامل:</label>
+        <code>{{ ct.full_code }}</code>
+    </div>
+    <div class="detail-item">
+        <label>فئة الأصل :</label>
+        {{ ct.category.main_asset.name_ar }}
+    </div>
+    <div class="detail-item">
+        <label>مجموعة الأصل:</label>
+        {{ ct.category.full_code }} - {{ ct.category.name_ar }}
+    </div>
+    <div class="detail-item">
+        <label>خط الأعمال:</label>
+        {{ ct.business_line.name }}
+    </div>
+    <div class="detail-item">
+        <label>الفرع:</label>
+        {{ ct.branch.name }}
+    </div>
+    <div class="detail-item">
+        <label>الموقع:</label>
+        {{ ct.location.name }}
+    </div>
+    <div class="detail-item">
+        <label>القطاع:</label>
+        {{ ct.sector.name }}
+    </div>
+    <div class="detail-item">
+        <label>الطابق:</label>
+        {{ ct.floor.name|default:"-" }}
+    </div>
+    <div class="detail-item">
+        <label>رقم الغرفة:</label>
+        <strong>{{ ct.room_number|default:"-" }}</strong>
+    </div>
+    <div class="detail-item">
+        <label>الحالة الفنية:</label>
+        <span class="badge badge-{{ ct.efficiency }}">
+            {{ ct.get_efficiency_display }}
+        </span>
+    </div>
+    <div class="detail-item">
+        <label>حالة الاستحواذ:</label>
+        <span class="badge">{{ ct.get_condition_type_display }}</span>
+    </div>
+    <div class="detail-item">
+        <label>السعر:</label>
+        <strong>
+            {% if ct.price %}
+                {{ ct.price|floatformat:"0"|intcomma }} ج.م
+            {% else %}
+                -
+            {% endif %}
+        </strong>
+    </div>
+    <div class="detail-item">
+        <label>تاريخ الشراء:</label>
+        <strong>{{ ct.purchase_date|date:"d-M-Y"|default:"-" }}</strong>
+    </div>
+            <div class="detail-item">
+        <label>أضيف بواسطة:</label>
+        <strong>
+            {% if ct.created_by %}
+                {{ ct.created_by.profile.full_name|default:ct.created_by.username }}
+            {% else %}
+                -
+            {% endif %}
+        </strong>
+        <small style="color: #666; display: block;">{{ ct.created_at|date:"Y-m-d H:i" }}</small>
+    </div>
+
+    <div class="detail-item">
+        <label>الضمان:</label>
+        {% if ct.warranty_years > 0 %}
+            {% if ct.is_under_warranty %}
+                <span class="badge badge-working" style="background: #c8e6c9; color: #2e7d32;">
+                    في الضمان (ينتهي: {{ ct.warranty_end_date|date:"d-M-Y" }})
+                </span>
+            {% else %}
+                <span class="badge badge-damaged" style="background: #ffcdd2; color: #c62828;">
+                    خارج الضمان (انتهى: {{ ct.warranty_end_date|date:"d-M-Y" }})
+                </span>
+            {% endif %}
+        {% else %}
+            <span style="color: #999;">لا يوجد ضمان</span>
+        {% endif %}
+    </div>
+        <div class="detail-item">
+        <label>الموديل:</label>
+        <strong>{{ ct.model|default:"-" }}</strong>
+    </div>
+    <div class="detail-item">
+        <label>السيريال:</label>
+        <code>{{ ct.serial_number|default:"-" }}</code>
+    </div>
+    {% if ct.notes %}
+    <div class="detail-item" style="grid-column: 1 / -1;">
+        <label>ملاحظات:</label>
+        {{ ct.notes }}
+    </div>
+    {% endif %}
+    
+    <!-- بطاقة الإهلاك -->
+    <div class="detail-item" style="border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px;">
+        <label>قسط الإهلاك الشهري:</label>
+        <strong style="color: #1a237e;">{{ ct.monthly_depreciation|floatformat:"2"|intcomma }} ج.م</strong>
+    </div>
+    <div class="detail-item" style="border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px;">
+        <label>مجمع الإهلاك :</label>
+        <strong style="color: #c62828;">{{ ct.accumulated_depreciation|floatformat:"2"|intcomma }} ج.م</strong>
+    </div>
+    <div class="detail-item" style="border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px; padding: 10px; border-radius: 6px; 
+        {% if ct.book_value <= 0 %} background: #ffebee; {% else %} background: #e8f5e9; {% endif %}">
+        
+        <label style="font-weight: bold; {% if ct.book_value <= 0 %} color: #c62828; {% else %} color: #2e7d32; {% endif %}">
+            صافي القيمة الدفترية:
+        </label>
+        
+        <strong style="font-size: 18px; {% if ct.book_value <= 0 %} color: #c62828; {% else %} color: #2e7d32; {% endif %}">
+            {% if ct.book_value <= 0 %}
+                مستهلكة دفترياً
+            {% else %}
+                {{ ct.book_value|floatformat:"2"|intcomma }} ج.م
+            {% endif %}
+        </strong>
+    </div>
+</div>
+
+{% if ct.qr_code %}
+<div class="qr-section">
+    <h3>QR Code</h3>
+    <img src="{{ ct.qr_code }}" alt="QR Code" width="220">
+    <p><small>امسح الكود للوصول السريع لهذا النوع</small></p>
+</div>
+{% endif %}
+
+<h3>سجل الحركات</h3>
+{% if movements %}
+<div class="table-responsive" style="width: 100%; overflow-x: auto;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>نوع الحركة</th>
+                <th>من</th>
+                <th>إلى</th>
+                <th>تاريخ الحركة</th>
+                <th>ملاحظات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in movements %}
+            <tr>
+                <td>{{ m.get_movement_type_display }}</td>
+                
+                <!-- من -->
+                <td style="position: relative;">
+                    {% if m.movement_type == 'return_maintenance' %}
+                        <strong style="color: #e65100;">الورشة (الصيانة)</strong><br>
+                        <small style="color: #666;">تحت الإصلاح</small>
+                    {% else %}
+                        <!-- الفرع اللي كان فيه -->
+                        <div style="cursor: help;">
+                            <strong>{{ m.from_branch.name|default:"-" }}</strong><br>
+                            <small style="color: #666;">{{ m.from_location.name|default:"-" }}</small>
+                            
+                            <!-- الـ Tooltip بيظهر بس لو فيه فرع -->
+                            {% if m.from_branch %}
+                            <div class="simple-tooltip">
+                                <span>القطاع: {{ m.category_type.sector.name|default:"-" }}</span>
+                                <span>الطابق: {{ m.category_type.floor.name|default:"-" }}</span>
+                                <span>الغرفة: {{ m.category_type.room_number|default:"-" }}</span>
+                                <span>الحيازة: {{ m.category_type.possession_form_no|default:"-" }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
+                
+                <!-- إلى -->
+                <td style="position: relative;">
+                    {% if m.movement_type == 'maintenance' %}
+                        <strong style="color: #e65100;">الورشة (الصيانة)</strong><br>
+                        <small style="color: #666;">تحت الإصلاح</small>
+                    {% elif m.movement_type == 'dispose' %}
+                        <strong style="color: #c62828;">خارج الخدمة</strong><br>
+                        <small style="color: #666;">(مستبعد)</small>
+                    {% else %}
+                        <!-- الفرع اللي راح له -->
+                        <div style="cursor: help;">
+                            <!-- لو مفيش to_branch (للحركات القديمة) بنعرض فرع الأصل الحالي ct.branch -->
+                            <strong>{{ m.to_branch.name|default:ct.branch.name|default:"-" }}</strong><br>
+                            <small style="color: #666;">{{ m.to_location.name|default:ct.location.name|default:"-" }}</small>
+                            
+                            <!-- الـ Tooltip بيظهر بس لو فيه فرع -->
+                            {% if m.to_branch or m.movement_type == 'return_maintenance' %}
+                            <div class="simple-tooltip">
+                                {% if m.to_sector %}
+                                    <span>القطاع: {{ m.to_sector.name }}</span>
+                                    <span>الطابق: {{ m.to_floor.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ m.to_room|default:"-" }}</span>
+                                    <span>الحيازة: {{ m.to_possession|default:"-" }}</span>
+                                {% else %}
+                                    <!-- لو بيانات الحركة القديمة مفيهاش سكتور، نعرض بيانات الأصل الحالية -->
+                                    <span>القطاع: {{ ct.sector.name|default:"-" }}</span>
+                                    <span>الطابق: {{ ct.floor.name|default:"-" }}</span>
+                                    <span>الغرفة: {{ ct.room_number|default:"-" }}</span>
+                                    <span>الحيازة: {{ ct.possession_form_no|default:"-" }}</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
+                
+                <td>{{ m.movement_date|date:"d-M-Y" }}</td>
+                <td>{{ m.notes|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty"><p>لا توجد حركات مسجلة.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .simple-tooltip {
+        display: none;
+        position: absolute;
+        right: 0;
+        background: #333;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        line-height: 1.6;
+        text-align: right;
+    }
+    .simple-tooltip span { display: block; }
+    
+    /* ظهور التلميح عند الوقوف بالماوس على الـ div اللي شايل الفرع */
+    div:hover > .simple-tooltip {
+        display: block;
+        z-index: 1000;
+    }
+    
+</style>
+{% endblock %}

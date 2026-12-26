@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+venv/
+env/
+.idea/
+.vscode/
+*.log
+media/qr_codes/*.png
+!media/qr_codes/.gitkeep
+staticfiles/

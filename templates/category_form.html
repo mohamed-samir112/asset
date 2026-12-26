@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{% if cat %}تعديل مجموعة أصل{% else %}إضافة  مجموعة أصل جديد{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="/main-assets/" class="btn-back">← رجوع</a>
+    <h2>{% if cat %}تعديل فئة{% else %}إضافة  مجموعة أصل جديد{% endif %}</h2>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+
+    <div class="form-row">
+        <label> فئة الأصل *</label>
+        <select name="main_asset" required {% if selected_main_asset %}disabled{% endif %}>
+            <option value="">-- اختر الأصل --</option>
+            {% for ma in main_assets %}
+            <option value="{{ ma.code }}"
+                {% if cat and cat.main_asset_id == ma.code %}selected
+                {% elif not cat and selected_main_asset == ma.code %}selected{% endif %}>
+                {{ ma.code }} - {{ ma.name_ar }}
+            </option>
+            {% endfor %}
+        </select>
+        {% if selected_main_asset %}
+        <input type="hidden" name="main_asset" value="{{ selected_main_asset }}">
+        {% endif %}
+    </div>
+
+    <div class="form-row">
+        <label>اسم مجموعةالأصل*</label>
+        <input type="text" name="name_ar" required
+               value="{{ cat.name_ar|default:'' }}">
+    </div>
+
+
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ</button>
+        <a href="/main-assets/" class="btn">إلغاء</a>
+    </div>
+</form>
+{% endblock %}

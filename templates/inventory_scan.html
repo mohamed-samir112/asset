@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}جاري الجرد{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    
+    <!-- زرار الرجوع الذكي -->
+        <!-- زرار الرجوع لسجل الجرد -->
+    <div>
+        <a href="{% url 'inventory_list' %}" class="btn-back">← رجوع لسجل الجرد</a>
+    </div>
+
+    <!-- عنوان الجرد -->
+    <h2 style="margin: 0;">
+        📷 جرد: 
+        {% if session.branch %}{{ session.branch.name }}{% else %}🌍 جرد شامل (كل الفروع){% endif %}
+        {% if session.location %} - {{ session.location.name }}{% endif %}
+    </h2>
+    
+    <!-- زرار عرض النتائج -->
+    <div>
+        <a href="{% url 'inventory_detail' session.id %}" class="btn" style="background: #00897b; color: white; padding: 8px 15px; border-radius: 4px; text-decoration: none;">عرض النتائج</a>
+    </div>
+
+</div>
+
+<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    
+    <!-- قسم الإدخال (كاميرا + باركود) -->
+    <div style="flex: 1; min-width: 300px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center;">
+        
+        <h3 style="color: #1a237e; margin-bottom: 15px;">امسح الكود (كاميرا أو جهاز باركود)</h3>
+        
+        <!-- 1. خانة إدخال الباركود (لجهاز الباركود أو الكتابة اليدوية) -->
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="manualInput" placeholder="اضغط هنا وامسح بالجهاز أو اكتب الكود ثم اضغط Enter" 
+                   style="width: 100%; padding: 15px; font-size: 18px; text-align: center; border: 2px solid #1a237e; border-radius: 8px; letter-spacing: 1px;" autofocus>
+            <small style="color: #666; display: block; margin-top: 5px;">* جهاز الباركود بيقرأ الكود ويحطه هنا أوتوماتيك.</small>
+        </div>
+
+        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 20px 0;">
+
+        <!-- 2. الكاميرا (للموبايل أو الويب كام) -->
+        <h4 style="color: #1a237e; margin-bottom: 10px;">أو استخدم الكاميرا:</h4>
+        <div id="reader" style="width: 100%; max-width: 400px; margin: auto; border: 2px dashed #ccc; border-radius: 8px; overflow: hidden;"></div>
+        
+        <!-- رسالة النتيجة -->
+        <div id="scanResult" style="margin-top: 15px; padding: 15px; border-radius: 6px; font-weight: bold; display: none;"></div>
+    </div>
+
+    <!-- قسم القائمة -->
+    <div style="flex: 1; min-width: 300px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        <h3 style="color: #1a237e; margin-bottom: 15px;">الأصول التي تم جردها (<span id="scanCount">{{ scanned_count }}</span>)</h3>
+        <div style="max-height: 500px; overflow-y: auto;">
+    <table class="data-table" style="width: 100%;">
+        <thead>
+            <tr>
+                <th>الكود الكامل</th>
+                <th>اسم الأصل</th>
+                <th>الفرع</th> <!-- ضفنا الفرع -->
+                <th>تاريخ المسح</th>
+            </tr>
+        </thead>
+        <tbody id="scannedTableBody">
+    {% for item in scanned_items %}
+    <tr>
+        <td><code>{{ item.full_code }}</code></td>
+        <td>{{ item.asset_name }}</td>
+        <td>{{ item.branch_name }}</td>
+        <td>{{ item.scan_time|date:"Y-m-d" }}</td>
+    </tr>
+    {% empty %}
+    <tr id="emptyRow"><td colspan="4" style="text-align: center; color: #999;">لم يتم مسح أي أصل بعد.</td></tr>
+    {% endfor %}
+</tbody>
+    </table>
+</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const resultDiv = document.getElementById('scanResult');
+    const tableBody = document.getElementById('scannedTableBody');
+    const emptyRow = document.getElementById('emptyRow');
+    const scanCountSpan = document.getElementById('scanCount');
+    const manualInput = document.getElementById('manualInput');
+    
+    // دالة موحدة لمعالجة الكود
+        // دالة موحدة لمعالجة الكود (سواء جاي من الكاميرا أو الباركود)
+    function processCode(decodedText) {
+        if (!decodedText) return;
+        
+        // 1. ننضف الخانة فوراً عشان المستخدم يكتب الكود اللي بعده
+        if (manualInput) manualInput.value = '';
+
+        resultDiv.style.display = 'block';
+        resultDiv.style.background = '#e3f2fd';
+        resultDiv.style.color = '#0d47a1';
+        resultDiv.innerText = 'جاري التحقق...';
+
+        fetch("{% url 'inventory_scan' session.id %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'qr_code=' + encodeURIComponent(decodedText)
+        })
+        .then(response => response.json())
+        .then(data => {
+            // في حالة إضافة أي أصل (سواء معروف أو غريب)
+            if (data.status === 'success' || data.message.includes('غير متعارف عليه')) {
+                
+                // تلوين الرسالة
+                if (data.status === 'success') {
+                    resultDiv.style.background = '#e8f5e9';
+                    resultDiv.style.color = '#2e7d32';
+                } else {
+                    resultDiv.style.background = '#fff3e0';
+                    resultDiv.style.color = '#e65100';
+                }
+                
+                // إضافة السطر للجدول
+                if (emptyRow) emptyRow.style.display = 'none';
+                const tr = document.createElement('tr');
+                
+                // لو الأصل موجود بنجيب اسمه، لو غريب بنكتب غير متعارف عليه
+                const assetName = data.asset_name || 'غير متعارف عليه';
+                const branchName = data.branch_name || '-';
+                const assetCode = data.asset_code || decodedText;
+                
+                tr.innerHTML = `
+                    <td><code>${assetCode}</code></td>
+                    <td>${assetName}</td>
+                    <td>${branchName}</td>
+                    <td>${new Date().toLocaleDateString('ar-EG')}</td>
+                `;
+                
+                // بنستخدم appendChild عشان يضيف في الآخر بشكل مرتب
+                tableBody.appendChild(tr);
+                
+                // تحديث العداد
+                let currentCount = parseInt(scanCountSpan.innerText) + 1;
+                scanCountSpan.innerText = currentCount;
+                
+            } 
+            // في حالة إنه متسجل قبل كده (تحذير)
+            else {
+                resultDiv.style.background = '#ffebee';
+                resultDiv.style.color = '#c62828';
+            }
+            
+            resultDiv.innerText = data.message;
+        })
+        .catch(error => {
+            resultDiv.style.background = '#ffebee';
+            resultDiv.style.color = '#c62828';
+            resultDiv.innerText = 'حدث خطأ في الاتصال بالسيرفر.';
+        });
+    }
+
+    // 1. التعامل مع جهاز الباركود أو الإدخال اليدوي (لما يدوس Enter)
+        // 1. التعامل مع جهاز الباركود أو الإدخال اليدوي (لما يدوس Enter)
+    if (manualInput) {
+        manualInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // منع الفورم من الإرسال
+                
+                // بناخد الكود
+                const code = this.value;
+                
+                // بنقفل الخانة مؤقتاً عشان ميروحش كود تاني وراه بسرعة
+                manualInput.disabled = true;
+                manualInput.style.background = '#f0f0f0'; // لون رمادي عشان يبان مقفول
+                
+                // بنبعت الكود للسيرفر
+                processCode(code);
+                
+                // بعد ثانية ونص، بنفتح الخانة تاني ونرجع المؤشر ليها
+                setTimeout(() => {
+                    manualInput.disabled = false;
+                    manualInput.style.background = '#fff';
+                    manualInput.focus();
+                }, 1500); // 1500 ملي ثانية = ثانية ونص
+            }
+        });
+    }
+
+    // 2. التعامل مع الكاميرا
+    const html5QrCode = new Html5Qrcode("reader");
+    
+    html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => {
+            processCode(decodedText);
+        },
+        (errorMessage) => {
+            // تجاهل أخطاء القراءة المستمرة
+        }
+    ).catch((err) => {
+        document.getElementById('reader').innerHTML = '<p style="color: #e65100; padding: 10px;">⚠️ الكاميرا غير متاحة، يمكنك استخدام جهاز الباركود أو الكتابة اليدوية بالأعلى.</p>';
+    });
+});
+</script>
+{% endblock %}

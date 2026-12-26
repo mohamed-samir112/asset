@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>طلب شراء أصول ثابتة - {{ obj.serial_number }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            font-size: 11px;
+        }
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 15px auto;
+            background: #fff;
+            padding: 7mm 12mm;
+            box-sizing: border-box;
+            border: 2px solid #000;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 3px;
+        }
+        .header-table img {
+            height: 85px;
+            width: auto;
+            object-fit: contain;
+        }
+        .title-center {
+            text-align: center;
+        }
+        .title-center h2 {
+            margin: 0;
+            font-size: 18.5px;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .serial-number {
+            font-size: 16.5px;
+            font-weight: bold;
+            color: #c62828;
+            margin-top: 2px;
+        }
+        .meta-box {
+            width: 55%;
+            margin-left: auto;
+            margin-bottom: 5px;
+        }
+        .meta-row {
+            display: flex;
+            margin-bottom: 2px;
+        }
+        .meta-label {
+            font-weight: bold;
+            width: 100px;
+        }
+        .meta-val {
+            flex: 1;
+            border-bottom: 1px dashed #000;
+            text-align: center;
+            min-height: 14px;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1.5px solid #000;
+            font-size: 10.5px;
+        }
+        .items-table th {
+            background-color: #fff;
+            border: 1px solid #000;
+            padding: 2.5px 4px;
+            text-align: center;
+        }
+        .items-table td {
+            border: 1px solid #000;
+            padding: 1.5px 5px;
+            height: 15.5px;
+            text-align: center;
+        }
+        .items-table td.desc-cell {
+            text-align: right;
+        }
+        .total-row td {
+            background-color: #fff;
+            font-weight: bold;
+        }
+        .words-line {
+            display: flex;
+            gap: 6px;
+            margin: 4px 0 5px;
+            font-weight: bold;
+        }
+        .words-val {
+            flex: 1;
+            border-bottom: 1px dotted #000;
+            text-align: center;
+        }
+        .section-heading {
+            text-align: center;
+            font-weight: bold;
+            font-size: 12.5px;
+            margin: 4px 0 3px;
+        }
+        .reason-box {
+            border: 1.5px solid #000;
+            min-height: 48px;
+            padding: 4px 8px;
+            white-space: pre-wrap;
+            line-height: 1.45;
+            margin-bottom: 4px;
+        }
+        .sig-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1.5px solid #000;
+            font-size: 10px;
+        }
+        .sig-table th {
+            background-color: #fff;
+            border: 1px solid #000;
+            padding: 2px;
+            width: 25%;
+        }
+        .sig-table td {
+            border: 1px solid #000;
+            padding: 2.5px 5px;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+        @media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                background: #fff;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .page {
+                margin: 0;
+                width: 210mm;
+                height: 295mm;
+                min-height: 295mm;
+                padding: 6mm 11mm;
+                border: none;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" style="text-align: center; margin: 14px 0;">
+        <button onclick="window.print()" style="padding: 9px 28px; font-size: 16px; background: #1a237e; color: #fff; border: none; border-radius: 6px; cursor: pointer;">🖨️ طباعة / حفظ PDF</button>
+        <a href="{% url 'acquisition_list' %}" style="padding: 9px 25px; font-size: 16px; background: #ccc; color: #333; text-decoration: none; border-radius: 6px; margin-right: 8px;">رجوع للقائمة</a>
+    </div>
+
+    <div class="page">
+        <table class="header-table">
+            <tr>
+                <td style="width: 20%;"></td>
+                <td style="width: 60%;" class="title-center">
+                    <h2>نموذج طلب شراء أصول ثابتة</h2>
+                    <div class="serial-number">{{ obj.serial_number }}</div>
+                </td>
+                <td style="width: 20%; text-align: left;"><img src="{% static 'images/logo.png' %}" alt="Logo"></td>
+            </tr>
+        </table>
+
+        <div class="meta-box">
+            <div class="meta-row"><span class="meta-label">التاريخ :</span><span class="meta-val">{{ obj.request_date|default:"" }}</span></div>
+            <div class="meta-row"><span class="meta-label">إسم الطالب :</span><span class="meta-val">{{ obj.requester_name|default:"" }}</span></div>
+            <div class="meta-row"><span class="meta-label">الإدارة الطالبة :</span><span class="meta-val">{{ obj.department|default:"" }}</span></div>
+        </div>
+
+        <div class="section-heading">مطلوب شراء الأصول الثابتة التالية</div>
+
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">م</th>
+                    <th style="width: 53%;">بيان</th>
+                    <th style="width: 11%;">كمية</th>
+                    <th style="width: 15%;">القيمة التقديرية</th>
+                    <th style="width: 16%;">إجمالي القيمة التقديرية</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.index }}</td>
+                    <td class="desc-cell">{{ row.description }}</td>
+                    <td>{{ row.qty }}</td>
+                    <td>{{ row.unit_price }}</td>
+                    <td>{{ row.total_price }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="4" style="text-align: right; padding-right: 10px;">إجمالي</td>
+                    <td>{{ obj.total_amount|default:"" }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="words-line">
+            <span>(فقط</span>
+            <span class="words-val">{{ obj.total_value_words|default:"" }}</span>
+            <span>لا غير)</span>
+        </div>
+
+        <div class="section-heading">الغرض من الشراء</div>
+        <div class="reason-box">{{ obj.purchase_reason|default:"" }}</div>
+
+        <div class="section-heading">التوقيعات</div>
+        <table class="sig-table">
+            <thead>
+                <tr>
+                    <th>مقدم الطلب</th>
+                    <th>مدير الإدارة</th>
+                    <th>المراقب المالي</th>
+                    <th>المدير المالي</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>الإسم: {{ obj.requester_sig_name|default:"...................................." }}</td>
+                    <td>الإسم: {{ obj.dept_mgr_sig_name|default:"...................................." }}</td>
+                    <td>الإسم: {{ obj.fin_ctrl_sig_name|default:"...................................." }}</td>
+                    <td>الإسم: {{ obj.fin_mgr_sig_name|default:"...................................." }}</td>
+                </tr>
+                <tr>
+                    <td>التوقيع: {{ obj.requester_sig_sign|default:".................................." }}</td>
+                    <td>التوقيع: {{ obj.dept_mgr_sig_sign|default:".................................." }}</td>
+                    <td>التوقيع: {{ obj.fin_ctrl_sig_sign|default:".................................." }}</td>
+                    <td>التوقيع: {{ obj.fin_mgr_sig_sign|default:".................................." }}</td>
+                </tr>
+                <tr>
+                    <td>التاريخ: {{ obj.requester_sig_date|default:".................................." }}</td>
+                    <td>التاريخ: {{ obj.dept_mgr_sig_date|default:".................................." }}</td>
+                    <td>التاريخ: {{ obj.fin_ctrl_sig_date|default:".................................." }}</td>
+                    <td>التاريخ: {{ obj.fin_mgr_sig_date|default:".................................." }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

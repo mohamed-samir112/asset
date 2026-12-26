@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}التقارير{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 40px;">
+    <h2 style="font-size: 28px; color: #1a237e;">📊 مركز التقارير</h2>
+    <p style="color: #666; font-size: 16px; margin-top: 10px;">اختر التقرير الذي ترغب في استعراضه</p>
+</div>
+
+<div class="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px;">
+    
+    <!-- 1. سجل الأصول -->
+    <a href="/reports/asset-register/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #1a237e; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #1a237e;">📋</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">1. سجل الأصول</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            استعراض شامل لجميع أصول الشركة، مع إمكانية تحديد فترة زمنية. يعرض أماكن تواجد الأصول، تفاصيلها المالية، الإهلاك، وحالة الضمان.
+        </p>
+        <div style="margin-top: 20px; color: #1a237e; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 2. الإهلاك -->
+    <a href="/reports/depreciation/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #00897b; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #00897b;">📉</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">2. تقرير الإهلاك</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            حساب دقيق للإهلاك وصافي القيمة الدفترية للأصول حتى تاريخ محدد، لمعرفة القيمة الحالية للأصول في الميزانية.
+        </p>
+        <div style="margin-top: 20px; color: #00897b; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 3. الإضافات -->
+    <a href="/reports/additions/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #43a047; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #43a047;">➕</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">3. إضافات الأصول</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            عرض الأصول الجديدة التي تم شراؤها وإضافتها للنظام خلال فترة زمنية محددة، مع تفاصيل التكلفة والحالة.
+        </p>
+        <div style="margin-top: 20px; color: #43a047; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 4. الإستبعادات -->
+    <a href="/reports/disposals/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #e53935; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #e53935;">➖</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">4. إستبعادات الأصول</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            عرض الأصول التي تم استبعادها وإخراجها من الخدمة خلال فترة محددة، مع توضيح تاريخ الاستبعاد وقيمتها الدفترية.
+        </p>
+        <div style="margin-top: 20px; color: #e53935; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 5. المستهلكة دفترياً -->
+    <a href="/reports/fully-depreciated/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #fb8c00; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #fb8c00;">⏳</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">5. الأصول المستهلكة دفترياً</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            استعراض الأصول التي وصلت قيمتها الدفترية إلى صفر (مستهلكة بالكامل)، ولكنها لا تزال تعمل وتقدم خدماتها في الشركة.
+        </p>
+        <div style="margin-top: 20px; color: #fb8c00; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 6. فئات في موقع -->
+    <a href="/reports/location-details/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #8e24aa; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #8e24aa;">🏢</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">6. تفاصيل موقع محدد</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            استعراض تفصيلي لكل الفئات والمجموعات وأنواع الأصول المتواجدة في موقع أو فرع محدد، لتسهيل عمليات الجرد والمراجعة.
+        </p>
+        <div style="margin-top: 20px; color: #8e24aa; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 7. أنواع الأصول وأماكنها -->
+    <a href="/reports/type-locations/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #546e7a; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #546e7a;">🔍</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">7. أنواع الأصول وأماكنها</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            تتبع أماكن تواجد نوع معين من الأصول (أو كل الأنواع) في جميع الفروع، لمعرفة توزيع الأصول على مستوى الشركة.
+        </p>
+        <div style="margin-top: 20px; color: #546e7a; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+        <!-- 8. سجل السيارات -->
+    <a href="/reports/vehicles/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #1976d2; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #1976d2;">🚗</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">8. سجل السيارات</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            استعراض شامل لأسطول السيارات، مع بيانات اللوحة والشاسيه وحالة التأمين، وإمكانية الفلترة حسب الفرع.
+        </p>
+        <div style="margin-top: 20px; color: #1976d2; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+    <!-- 9. إهلاك السيارات -->
+    <a href="/reports/vehicles-depreciation/" class="asset-card" style="text-decoration: none; color: inherit; padding: 25px; display: flex; flex-direction: column; transition: all 0.3s ease; border-top: 5px solid #00acc1; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+        <div style="font-size: 40px; margin-bottom: 15px; color: #00acc1;">📊</div>
+        <h3 style="font-size: 20px; margin-bottom: 10px; color: #333;">9. إهلاك السيارات</h3>
+        <p style="color: #666; font-size: 14px; line-height: 1.6; flex-grow: 1;">
+            حساب إهلاك السيارات وصافي القيمة الدفترية لها حتى تاريخ محدد، لتقييم القيمة السوقية للأسطول.
+        </p>
+        <div style="margin-top: 20px; color: #00acc1; font-weight: bold; font-size: 14px;">
+            عرض التقرير ←
+        </div>
+    </a>
+
+
+</div>
+
+<!-- ستايل بسيط عشان الكروت تكبر وتتحرك عند الوقوف عليها -->
+<style>
+    .asset-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.15) !important;
+    }
+</style>
+
+{% endblock %}

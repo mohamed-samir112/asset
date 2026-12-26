@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تعبئة نموذج حيازة{% endblock %}
+
+{% block content %}
+<div class="no-print" style="text-align: center; margin-bottom: 20px; background: #e3f2fd; padding: 15px; border-radius: 8px;">
+    <h3 style="color: #1a237e; margin-bottom: 10px;">أنت الآن في وضع "التحرير المباشر"</h3>
+    <p style="color: #666; margin-bottom: 15px;">اضغط على السطور المنقطة واكتب البيانات مباشرة. بعد الانتهاء، احفظ ثم اطبع.</p>
+    <div style="display: flex; justify-content: center; gap: 10px;">
+        <button type="button" onclick="submitPossessionForm();" class="btn" style="background: #2e7d32; color: white; padding: 10px 30px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold;">
+            💾 حفظ النموذج
+        </button>
+        <a href="{% url 'possession_list' %}" class="btn" style="background: #ccc; color: #333; padding: 10px 30px; text-decoration: none; border-radius: 6px; font-size: 16px;">
+            رجوع
+        </a>
+    </div>
+</div>
+
+<form method="post" id="mainForm">
+    {% csrf_token %}
+    <div class="page" style="max-width: 800px; margin: 0 auto; border: 2px solid #000; padding: 30px; position: relative; background: white;">
+        
+        <!-- الهيدر -->
+        <table class="header-table" style="width: 100%; margin-bottom: 20px;">
+            <tr>
+                <td width="20%"><img src="{% static 'images/logo.png' %}" alt="Logo" style="height: 60px;"></td>
+                <td width="60%" style="text-align: center;">
+                    <h2 style="margin: 0; font-size: 20px; font-weight: bold; text-decoration: underline;">نموذج حيازة أصول ثابتة</h2>
+                    <!-- الرقم المسلسل للقراءة فقط -->
+                    <!-- تحت العنوان في الهيدر -->
+<div style="font-size: 20px; font-weight: bold; color: #c62828; margin-top: 5px;">
+    {{ next_serial }}
+</div>
+                </td>
+                <td width="20%"></td>
+            </tr>
+        </table>
+
+        <!-- بيانات الأصل -->
+        <div style="background-color: #fff; text-align: center; font-weight: bold; padding: 5px; margin: 15px 0; border: 1px solid #000;">بيانات الأصل</div>
+        
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">وصف الأصل:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_asset_description" oninput="syncData('editable_asset_description', 'asset_description')">{{ obj.asset_description|default:'' }}</div>
+            <input type="hidden" name="asset_description" id="asset_description">
+        </div>
+
+        <!-- في سطر الرقم المسلسل للأصل -->
+<div style="display: flex; align-items: flex-end; margin-bottom: 8px;">
+    <span style="font-weight: bold; white-space: nowrap; margin-left: 6px;">الرقم المسلسل للأصل:</span>
+    <input type="text" name="asset_serial" value="{{ obj.asset_serial|default:'' }}" style="flex: 1; border: none; border-bottom: 1px dotted #000; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 4px;">
+</div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">باركود الأصل:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_barcode" oninput="syncData('editable_barcode', 'barcode')">{{ obj.barcode|default:'' }}</div>
+            <input type="hidden" name="barcode" id="barcode">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">اسم المورد:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_supplier" oninput="syncData('editable_supplier', 'supplier_name')">{{ obj.supplier_name|default:'' }}</div>
+            <input type="hidden" name="supplier_name" id="supplier_name">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">رقم فاتورة الشراء:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_invoice_no" oninput="syncData('editable_invoice_no', 'invoice_number')">{{ obj.invoice_number|default:'' }}</div>
+            <input type="hidden" name="invoice_number" id="invoice_number">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">تاريخ فاتورة الشراء:</span>
+            <input type="text" name="invoice_date" id="invoice_date" value="{{ obj.invoice_date|default:'' }}" style="flex-grow: 1; border: none; border-bottom: 1px dotted #000; min-height: 22px; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 5px;">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">تكلفة الأصل (المبلغ بالأرقام):</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_cost_no" oninput="syncData('editable_cost_no', 'cost_numbers')">{{ obj.cost_numbers|default:'' }}</div>
+            <input type="hidden" name="cost_numbers" id="cost_numbers">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">المبلغ بالحروف:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_cost_words" oninput="syncData('editable_cost_words', 'cost_words')">{{ obj.cost_words|default:'' }}</div>
+            <input type="hidden" name="cost_words" id="cost_words">
+            <span style="white-space: nowrap; margin-right: 5px;">جنيه مصري لا غير</span>
+        </div>
+
+        <!-- تفاصيل الحيازة -->
+        <div style="background-color: #fff; text-align: center; font-weight: bold; padding: 5px; margin: 15px 0; border: 1px solid #000;">تفاصيل الحيازة</div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">الإدارة:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_department" oninput="syncData('editable_department', 'department')">{{ obj.department|default:'' }}</div>
+            <input type="hidden" name="department" id="department">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">اسم المستخدم:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_user_name" oninput="syncData('editable_user_name', 'user_name')">{{ obj.user_name|default:'' }}</div>
+            <input type="hidden" name="user_name" id="user_name">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">وظيفة المستخدم:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_user_title" oninput="syncData('editable_user_title', 'user_title')">{{ obj.user_title|default:'' }}</div>
+            <input type="hidden" name="user_title" id="user_title">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">استلام المستخدم للأصل:</span>
+            <input type="text" name="asset_receipt_by_user" id="asset_receipt_by_user" value="{{ obj.asset_receipt_by_user|default:'' }}" style="flex-grow: 1; border: none; border-bottom: 1px dotted #000; min-height: 22px; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 5px;">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">تاريخ الاستلام:</span>
+            <input type="text" name="receipt_date" id="receipt_date" value="{{ obj.receipt_date|default:'' }}" style="flex-grow: 1; border: none; border-bottom: 1px dotted #000; min-height: 22px; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 5px;">
+        </div>
+
+        <!-- خاص بالإدارة المالية -->
+        <div style="background-color: #fff; text-align: center; font-weight: bold; padding: 5px; margin: 15px 0; border: 1px solid #000;">خاص بالإدارة المالية</div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">رقم نموذج طلب شراء الأصول الثابتة:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_purchase_req" oninput="syncData('editable_purchase_req', 'purchase_request_no')">{{ obj.purchase_request_no|default:'' }}</div>
+            <input type="hidden" name="purchase_request_no" id="purchase_request_no">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">الفئة المحاسبية للأصل الثابت:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_acc_cat" oninput="syncData('editable_acc_cat', 'account_category')">{{ obj.account_category|default:'' }}</div>
+            <input type="hidden" name="account_category" id="account_category">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">رقم حساب الأصل الثابت:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_acc_no" oninput="syncData('editable_acc_no', 'account_number')">{{ obj.account_number|default:'' }}</div>
+            <input type="hidden" name="account_number" id="account_number">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">رقم الغرفة التي سيتم وضع الأصل بها:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_room" oninput="syncData('editable_room', 'room_number')">{{ obj.room_number|default:'' }}</div>
+            <input type="hidden" name="room_number" id="room_number">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">العمر الافتراضي للأصل:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_life" oninput="syncData('editable_life', 'expected_life')">{{ obj.expected_life|default:'' }}</div>
+            <input type="hidden" name="expected_life" id="expected_life">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">تاريخ بدء الإهلاك المحاسبي:</span>
+            <input type="text" name="dep_start_date" id="dep_start_date" value="{{ obj.dep_start_date|default:'' }}" style="flex-grow: 1; border: none; border-bottom: 1px dotted #000; min-height: 22px; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 5px;">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">رقم المورد في دفاتر الشركة:</span>
+            <div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 22px;" contenteditable="true" id="editable_supp_acc" oninput="syncData('editable_supp_acc', 'supplier_account_no')">{{ obj.supplier_account_no|default:'' }}</div>
+            <input type="hidden" name="supplier_account_no" id="supplier_account_no">
+        </div>
+
+        <div style="display: flex; margin-bottom: 12px; align-items: flex-end;">
+            <span style="font-weight: bold; white-space: nowrap; margin-left: 5px;">تاريخ استهلاك كامل الأصل:</span>
+            <input type="text" name="full_dep_date" id="full_dep_date" value="{{ obj.full_dep_date|default:'' }}" style="flex-grow: 1; border: none; border-bottom: 1px dotted #000; min-height: 22px; outline: none; background: transparent; font-family: inherit; font-size: inherit; padding: 0 5px;">
+        </div>
+
+        <!-- التوقيعات -->
+        <div style="display: flex; justify-content: space-between; margin-top: 40px;">
+            <div style="width: 45%;">
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">إعداد:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">الوظيفة:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">التوقيع:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">التاريخ:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+            </div>
+            <div style="width: 45%;">
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">اعتماد:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">الوظيفة:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">التوقيع:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+                <div style="display: flex; margin-bottom: 15px; align-items: flex-end;"><span style="font-weight: bold; width: 80px;">التاريخ:</span><div style="flex-grow: 1; border-bottom: 1px dotted #000; min-height: 20px;" contenteditable="true"></div></div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+<script>
+    function syncData(divId, inputId) {
+        const el = document.getElementById(divId);
+        const inp = document.getElementById(inputId);
+        if (el && inp) {
+            inp.value = el.innerText.trim();
+        }
+    }
+
+    function syncAllFields() {
+        const map = {
+            'editable_asset_description': 'asset_description',
+            'editable_serial': 'serial_number',
+            'editable_barcode': 'barcode',
+            'editable_supplier': 'supplier_name',
+            'editable_invoice_no': 'invoice_number',
+            'editable_cost_no': 'cost_numbers',
+            'editable_cost_words': 'cost_words',
+            'editable_department': 'department',
+            'editable_user_name': 'user_name',
+            'editable_user_title': 'user_title',
+            'editable_purchase_req': 'purchase_request_no',
+            'editable_acc_cat': 'account_category',
+            'editable_acc_no': 'account_number',
+            'editable_room': 'room_number',
+            'editable_life': 'expected_life',
+            'editable_supp_acc': 'supplier_account_no'
+        };
+
+        for (const [divId, inputId] of Object.entries(map)) {
+            const divEl = document.getElementById(divId);
+            const inpEl = document.getElementById(inputId);
+            if (divEl && inpEl) {
+                inpEl.value = divEl.innerText.trim();
+            }
+        }
+    }
+
+    function submitPossessionForm() {
+        syncAllFields();
+        document.getElementById('mainForm').submit();
+    }
+
+    window.addEventListener('DOMContentLoaded', syncAllFields);
+</script>
+
+<style>
+    @media print {
+        body { background: white !important; }
+        .no-print { display: none !important; }
+        .page { border: none !important; padding: 0 !important; }
+        .main-header, .main-footer, .page-header { display: none !important; }
+        div[contenteditable="true"] { border-bottom: 1px dotted #000 !important; }
+    }
+</style>
+{% endblock %}
